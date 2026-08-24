@@ -1,0 +1,4244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qt实验课智能助教</title>
+<style>
+/* ===== 全局样式 ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --primary: #5B6CFF;
+  --primary-light: #7B8AFF;
+  --primary-dark: #4A5AE0;
+  --bg: #F7F8FF;
+  --card: #FFFFFF;
+  --text: #2C3E50;
+  --text-light: #6B7C93;
+  --text-lighter: #95A5A6;
+  --border: #E8ECF4;
+  --success: #2ECC71;
+  --warning: #F39C12;
+  --danger: #E74C3C;
+  --info: #3498DB;
+  --shadow-sm: 0 2px 8px rgba(91, 108, 255, 0.08);
+  --shadow-md: 0 4px 16px rgba(91, 108, 255, 0.12);
+  --shadow-lg: 0 8px 32px rgba(91, 108, 255, 0.16);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+/* ===== 导航栏 ===== */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 1000;
+}
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--primary);
+  cursor: pointer;
+}
+.nav-logo-icon {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  font-size: 14px;
+}
+.nav-links {
+  display: flex;
+  gap: 8px;
+}
+.nav-link {
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  color: var(--text-light);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.nav-link:hover, .nav-link.active {
+  background: rgba(91, 108, 255, 0.1);
+  color: var(--primary);
+}
+
+/* ===== 主内容区 ===== */
+.main-container {
+  margin-top: 64px;
+  min-height: calc(100vh - 64px);
+}
+.view {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+.view.active {
+  display: block;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== 首页 Hero ===== */
+.hero {
+  background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+  padding: 80px 24px 100px;
+  text-align: center;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+  animation: float 20s infinite ease-in-out;
+}
+@keyframes float {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(30px, 30px); }
+}
+.hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 800px;
+  margin: 0 auto;
+}
+.hero h1 {
+  font-size: 42px;
+  font-weight: 800;
+  margin-bottom: 16px;
+  letter-spacing: 1px;
+}
+.hero p {
+  font-size: 18px;
+  opacity: 0.9;
+  margin-bottom: 12px;
+}
+.hero-tag {
+  display: inline-block;
+  padding: 6px 16px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 20px;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+/* ===== 身份选择卡片 ===== */
+.role-section {
+  max-width: 1000px;
+  margin: -60px auto 60px;
+  padding: 0 24px;
+  position: relative;
+  z-index: 2;
+}
+.role-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+.role-card {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: 40px 32px;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+.role-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--primary);
+  box-shadow: 0 12px 40px rgba(91, 108, 255, 0.25);
+}
+.role-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+}
+.role-card.student .role-icon {
+  background: linear-gradient(135deg, #667EEA, #764BA2);
+}
+.role-card.teacher .role-icon {
+  background: linear-gradient(135deg, #F093FB, #F5576C);
+}
+.role-card h3 {
+  font-size: 24px;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.role-card p {
+  color: var(--text-light);
+  margin-bottom: 20px;
+}
+.role-btn {
+  display: inline-block;
+  padding: 10px 28px;
+  background: var(--primary);
+  color: white;
+  border-radius: 25px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+.role-card:hover .role-btn {
+  background: var(--primary-dark);
+}
+
+/* ===== 快速入口 ===== */
+.quick-links {
+  max-width: 1000px;
+  margin: 0 auto 60px;
+  padding: 0 24px;
+}
+.quick-links h2 {
+  text-align: center;
+  margin-bottom: 24px;
+  color: var(--text);
+}
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+.quick-item {
+  background: var(--card);
+  padding: 20px;
+  border-radius: var(--radius-md);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: var(--shadow-sm);
+}
+.quick-item:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+.quick-item-icon {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+.quick-item span {
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* ===== 学生端布局 ===== */
+.student-layout {
+  display: flex;
+  min-height: calc(100vh - 64px);
+}
+.student-sidebar {
+  width: 240px;
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  padding: 20px 12px;
+  position: fixed;
+  top: 64px;
+  left: 0;
+  bottom: 0;
+  overflow-y: auto;
+  z-index: 100;
+}
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  color: var(--text-light);
+  cursor: pointer;
+  margin-bottom: 4px;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+.sidebar-item:hover {
+  background: rgba(91, 108, 255, 0.06);
+  color: var(--primary);
+}
+.sidebar-item.active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+}
+.sidebar-item-icon {
+  font-size: 18px;
+  width: 24px;
+  text-align: center;
+}
+.student-content {
+  flex: 1;
+  margin-left: 240px;
+  padding: 32px;
+}
+
+/* ===== 教师端布局 ===== */
+.teacher-layout {
+  padding: 24px 32px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.teacher-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  background: var(--card);
+  padding: 6px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+}
+.teacher-tab {
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--text-light);
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.teacher-tab:hover {
+  color: var(--primary);
+}
+.teacher-tab.active {
+  background: var(--primary);
+  color: white;
+}
+
+/* ===== 卡片通用 ===== */
+.card {
+  background: var(--card);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 20px;
+}
+.card-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-title-icon {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 16px;
+}
+
+/* ===== 实验卡片 ===== */
+.exp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+.exp-card {
+  background: var(--card);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 2px solid transparent;
+}
+.exp-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--primary-light);
+  box-shadow: var(--shadow-md);
+}
+.exp-number {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+.exp-card h3 {
+  font-size: 17px;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+.exp-card p {
+  color: var(--text-light);
+  font-size: 13px;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+.exp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.exp-tag {
+  padding: 3px 10px;
+  background: rgba(91, 108, 255, 0.1);
+  color: var(--primary);
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* ===== 实验详情 ===== */
+.exp-detail-header {
+  background: linear-gradient(135deg, #667EEA, #764BA2);
+  color: white;
+  padding: 32px;
+  border-radius: var(--radius-lg);
+  margin-bottom: 24px;
+}
+.exp-detail-header h2 {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+.exp-detail-header p {
+  opacity: 0.9;
+}
+.progress-bar {
+  background: rgba(255,255,255,0.2);
+  height: 8px;
+  border-radius: 4px;
+  margin-top: 16px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: white;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+.progress-text {
+  margin-top: 8px;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.info-box {
+  background: var(--bg);
+  padding: 16px;
+  border-radius: var(--radius-sm);
+}
+.info-box h4 {
+  font-size: 14px;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+.info-box ul {
+  list-style: none;
+  padding: 0;
+}
+.info-box li {
+  padding: 4px 0;
+  font-size: 13px;
+  color: var(--text-light);
+  position: relative;
+  padding-left: 16px;
+}
+.info-box li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--primary);
+}
+
+.step-container {
+  background: var(--card);
+  border-radius: var(--radius-md);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+}
+.step-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.step-number {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+}
+.step-header h3 {
+  font-size: 20px;
+}
+.step-content {
+  line-height: 1.8;
+  margin-bottom: 20px;
+}
+.step-content h4 {
+  margin-top: 16px;
+  margin-bottom: 8px;
+  color: var(--primary-dark);
+}
+.step-content pre {
+  background: #1E1E2E;
+  color: #CDD6F4;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  font-size: 13px;
+  margin: 12px 0;
+}
+.step-content code {
+  font-family: 'Consolas', 'Monaco', monospace;
+}
+.step-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.btn {
+  padding: 10px 24px;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  font-size: 14px;
+}
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+.btn-primary:hover {
+  background: var(--primary-dark);
+}
+.btn-secondary {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover {
+  background: #EEF0FA;
+}
+.btn-hint {
+  background: rgba(243, 156, 18, 0.1);
+  color: var(--warning);
+  border: 1px solid rgba(243, 156, 18, 0.3);
+}
+.btn-hint:hover {
+  background: rgba(243, 156, 18, 0.2);
+}
+.hint-box {
+  background: #FFF8E7;
+  border-left: 4px solid var(--warning);
+  padding: 16px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin-top: 16px;
+  display: none;
+}
+.hint-box.show {
+  display: block;
+  animation: slideDown 0.3s ease;
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hint-box h5 {
+  color: var(--warning);
+  margin-bottom: 8px;
+}
+.hint-box ul {
+  padding-left: 20px;
+  color: #7D6608;
+}
+.hint-box li {
+  margin-bottom: 6px;
+}
+
+/* ===== 代码检查 ===== */
+.code-editor-container {
+  background: var(--card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.code-header {
+  background: #2C2C3E;
+  color: #CDD6F4;
+  padding: 10px 16px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.code-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.code-dot.red { background: #FF5F57; }
+.code-dot.yellow { background: #FEBC2E; }
+.code-dot.green { background: #28C840; }
+.code-editor {
+  width: 100%;
+  min-height: 300px;
+  padding: 16px;
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 13px;
+  border: none;
+  resize: vertical;
+  background: #1E1E2E;
+  color: #CDD6F4;
+  line-height: 1.6;
+}
+.code-editor:focus {
+  outline: none;
+}
+.check-result {
+  background: var(--card);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  display: none;
+}
+.check-result.show {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+.check-result-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.check-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+.check-icon.pass {
+  background: rgba(46, 204, 113, 0.15);
+  color: var(--success);
+}
+.check-icon.fail {
+  background: rgba(231, 76, 60, 0.15);
+  color: var(--danger);
+}
+.issue-list {
+  list-style: none;
+  padding: 0;
+}
+.issue-item {
+  padding: 12px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  border-left: 4px solid;
+}
+.issue-item.error { border-color: var(--danger); }
+.issue-item.warning { border-color: var(--warning); }
+.issue-item.info { border-color: var(--info); }
+.issue-type {
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.issue-item.error .issue-type { color: var(--danger); }
+.issue-item.warning .issue-type { color: var(--warning); }
+.issue-item.info .issue-type { color: var(--info); }
+.issue-desc {
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.issue-fix {
+  color: var(--text-light);
+  font-size: 13px;
+}
+
+/* ===== 错误调试 ===== */
+.debug-input {
+  width: 100%;
+  min-height: 120px;
+  padding: 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-family: 'Consolas', 'Monaco', monospace;
+  resize: vertical;
+  transition: border-color 0.2s;
+  margin-bottom: 12px;
+}
+.debug-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+.debug-result {
+  display: none;
+}
+.debug-result.show {
+  display: block;
+}
+.error-card {
+  background: var(--card);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  border-left: 4px solid var(--danger);
+  margin-bottom: 16px;
+}
+.error-card h3 {
+  color: var(--danger);
+  margin-bottom: 12px;
+  font-size: 16px;
+}
+.error-section {
+  margin-bottom: 16px;
+}
+.error-section:last-child {
+  margin-bottom: 0;
+}
+.error-section h4 {
+  color: var(--text);
+  font-size: 14px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.error-section p, .error-section li {
+  color: var(--text-light);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.error-section pre {
+  background: #1E1E2E;
+  color: #CDD6F4;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  font-size: 12px;
+  margin: 8px 0;
+}
+
+/* ===== 签到表单 ===== */
+.checkin-form {
+  max-width: 600px;
+  margin: 0 auto;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: var(--shadow-md);
+}
+.checkin-form h2 {
+  text-align: center;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.checkin-form .subtitle {
+  text-align: center;
+  color: var(--text-light);
+  margin-bottom: 28px;
+}
+.form-group {
+  margin-bottom: 20px;
+}
+.form-label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.form-label .required {
+  color: var(--danger);
+  margin-left: 2px;
+}
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  transition: border-color 0.2s;
+  font-family: inherit;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+.form-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.rating-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rating-item {
+  flex: 1;
+  padding: 10px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 13px;
+}
+.rating-item:hover {
+  border-color: var(--primary-light);
+}
+.rating-item.selected {
+  border-color: var(--primary);
+  background: rgba(91, 108, 255, 0.08);
+  color: var(--primary);
+  font-weight: 500;
+}
+.checkin-success {
+  text-align: center;
+  padding: 40px;
+  display: none;
+}
+.checkin-success.show {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+.success-icon {
+  width: 80px;
+  height: 80px;
+  background: rgba(46, 204, 113, 0.15);
+  color: var(--success);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  margin: 0 auto 20px;
+}
+.checkin-success h3 {
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+.checkin-success p {
+  color: var(--text-light);
+}
+
+/* ===== 提交实验 ===== */
+.submit-container {
+  max-width: 700px;
+  margin: 0 auto;
+}
+.submit-card {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 20px;
+}
+.submit-summary {
+  background: var(--bg);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.summary-item:last-child {
+  border-bottom: none;
+}
+.summary-label {
+  color: var(--text-light);
+}
+.summary-value {
+  font-weight: 500;
+  color: var(--text);
+}
+.score-display {
+  text-align: center;
+  padding: 30px;
+  background: linear-gradient(135deg, rgba(91, 108, 255, 0.1), rgba(118, 75, 162, 0.1));
+  border-radius: var(--radius-md);
+  margin-bottom: 20px;
+}
+.score-number {
+  font-size: 48px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--primary), #764BA2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.score-label {
+  color: var(--text-light);
+  margin-top: 4px;
+}
+
+/* ===== 教师仪表盘 ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--card);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary), var(--primary-light));
+}
+.stat-card.warning::before { background: linear-gradient(90deg, var(--warning), #F5AB35); }
+.stat-card.success::before { background: linear-gradient(90deg, var(--success), #27AE60); }
+.stat-card.danger::before { background: linear-gradient(90deg, var(--danger), #C0392B); }
+.stat-label {
+  color: var(--text-light);
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.stat-value {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--text);
+}
+.stat-sub {
+  font-size: 12px;
+  color: var(--text-lighter);
+  margin-top: 4px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 900px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.stuck-list {
+  list-style: none;
+  padding: 0;
+}
+.stuck-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.stuck-item:last-child {
+  border-bottom: none;
+}
+.stuck-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.stuck-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+}
+.stuck-name {
+  font-weight: 500;
+}
+.stuck-detail {
+  font-size: 12px;
+  color: var(--text-light);
+}
+.stuck-badge {
+  padding: 4px 10px;
+  background: rgba(231, 76, 60, 0.1);
+  color: var(--danger);
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* ===== 互动管理 ===== */
+.question-card {
+  background: var(--card);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 12px;
+  border-left: 4px solid var(--primary);
+}
+.question-card.answered {
+  border-left-color: var(--success);
+}
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.question-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.question-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+.question-student {
+  font-weight: 500;
+}
+.question-time {
+  font-size: 12px;
+  color: var(--text-lighter);
+}
+.question-content {
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.question-answer {
+  background: var(--bg);
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--text-light);
+}
+.question-answer strong {
+  color: var(--primary);
+}
+.top5-list {
+  list-style: none;
+  padding: 0;
+}
+.top5-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.top5-item:last-child {
+  border-bottom: none;
+}
+.top5-rank {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  background: var(--bg);
+  color: var(--text-light);
+}
+.top5-item:nth-child(1) .top5-rank { background: #FFD700; color: #7D6608; }
+.top5-item:nth-child(2) .top5-rank { background: #C0C0C0; color: #555; }
+.top5-item:nth-child(3) .top5-rank { background: #CD7F32; color: white; }
+.top5-question {
+  flex: 1;
+  font-size: 13px;
+}
+.top5-count {
+  font-size: 12px;
+  color: var(--text-lighter);
+  background: var(--bg);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+/* ===== 质量监测 ===== */
+.step-pass-rate {
+  margin-bottom: 16px;
+}
+.step-pass-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.step-name {
+  width: 120px;
+  font-size: 13px;
+  color: var(--text);
+}
+.step-bar-container {
+  flex: 1;
+  height: 24px;
+  background: var(--bg);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.step-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--success), #27AE60);
+  border-radius: 12px;
+  transition: width 1s ease;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+}
+.step-bar-fill.warning {
+  background: linear-gradient(90deg, var(--warning), #F5AB35);
+}
+.step-bar-fill.danger {
+  background: linear-gradient(90deg, var(--danger), #C0392B);
+}
+.step-percent {
+  width: 50px;
+  text-align: right;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.error-type-chart {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.error-type-item {
+  background: var(--bg);
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+.error-type-num {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.error-type-label {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-top: 4px;
+}
+
+.warning-alert {
+  background: #FFF8E7;
+  border: 1px solid #F5AB35;
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 20px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.warning-alert-icon {
+  font-size: 24px;
+}
+.warning-alert-content h4 {
+  color: #7D6608;
+  margin-bottom: 4px;
+}
+.warning-alert-content p {
+  color: #9A7B0A;
+  font-size: 13px;
+}
+
+/* ===== 学生管理 ===== */
+.table-container {
+  overflow-x: auto;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.data-table th {
+  background: #FAFBFF;
+  padding: 14px 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-light);
+  border-bottom: 2px solid var(--border);
+}
+.data-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.data-table tr:hover td {
+  background: #FAFBFF;
+}
+.data-table tr:last-child td {
+  border-bottom: none;
+}
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.badge.success {
+  background: rgba(46, 204, 113, 0.15);
+  color: var(--success);
+}
+.badge.warning {
+  background: rgba(243, 156, 18, 0.15);
+  color: var(--warning);
+}
+.badge.danger {
+  background: rgba(231, 76, 60, 0.15);
+  color: var(--danger);
+}
+.badge.primary {
+  background: rgba(91, 108, 255, 0.15);
+  color: var(--primary);
+}
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.rank-item:last-child {
+  border-bottom: none;
+}
+.rank-number {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--text-light);
+}
+.rank-item:nth-child(1) .rank-number {
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  color: white;
+}
+.rank-item:nth-child(2) .rank-number {
+  background: linear-gradient(135deg, #C0C0C0, #A0A0A0);
+  color: white;
+}
+.rank-item:nth-child(3) .rank-number {
+  background: linear-gradient(135deg, #CD7F32, #B87333);
+  color: white;
+}
+.rank-info {
+  flex: 1;
+}
+.rank-name {
+  font-weight: 500;
+}
+.rank-id {
+  font-size: 12px;
+  color: var(--text-lighter);
+}
+.rank-score {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* ===== 知识库 ===== */
+.kb-layout {
+  display: flex;
+  gap: 24px;
+  padding: 24px 32px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.kb-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 88px;
+  height: fit-content;
+}
+.kb-search {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  margin-bottom: 16px;
+  transition: border-color 0.2s;
+}
+.kb-search:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+.kb-categories {
+  background: var(--card);
+  border-radius: var(--radius-md);
+  padding: 8px;
+  box-shadow: var(--shadow-sm);
+}
+.kb-category {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--text-light);
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.kb-category:hover {
+  background: rgba(91, 108, 255, 0.06);
+  color: var(--primary);
+}
+.kb-category.active {
+  background: var(--primary);
+  color: white;
+}
+.kb-content {
+  flex: 1;
+  min-width: 0;
+}
+.kb-article {
+  display: none;
+  background: var(--card);
+  border-radius: var(--radius-md);
+  padding: 32px;
+  box-shadow: var(--shadow-sm);
+}
+.kb-article.active {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+.kb-article h2 {
+  font-size: 24px;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.kb-article .article-meta {
+  color: var(--text-lighter);
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.kb-article h3 {
+  font-size: 18px;
+  margin-top: 28px;
+  margin-bottom: 12px;
+  color: var(--primary-dark);
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--primary);
+  display: inline-block;
+}
+.kb-article h4 {
+  font-size: 15px;
+  margin-top: 20px;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.kb-article p {
+  margin-bottom: 12px;
+  line-height: 1.8;
+  color: var(--text-light);
+}
+.kb-article ul, .kb-article ol {
+  margin-bottom: 12px;
+  padding-left: 24px;
+  line-height: 1.8;
+  color: var(--text-light);
+}
+.kb-article pre {
+  background: #1E1E2E;
+  color: #CDD6F4;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  font-size: 13px;
+  margin: 12px 0;
+  line-height: 1.6;
+}
+.kb-article code {
+  font-family: 'Consolas', 'Monaco', monospace;
+  background: var(--bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--primary-dark);
+}
+.kb-article pre code {
+  background: none;
+  padding: 0;
+  color: #CDD6F4;
+}
+.kb-article table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 13px;
+}
+.kb-article th, .kb-article td {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+.kb-article th {
+  background: var(--bg);
+  font-weight: 600;
+  color: var(--text);
+}
+.kb-article strong {
+  color: var(--text);
+}
+.kb-article blockquote {
+  border-left: 4px solid var(--primary);
+  padding-left: 16px;
+  margin: 16px 0;
+  color: var(--text-light);
+  font-style: italic;
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 768px) {
+  .role-cards {
+    grid-template-columns: 1fr;
+  }
+  .student-sidebar {
+    display: none;
+  }
+  .student-content {
+    margin-left: 0;
+    padding: 16px;
+  }
+  .kb-layout {
+    flex-direction: column;
+    padding: 16px;
+  }
+  .kb-sidebar {
+    width: 100%;
+    position: static;
+  }
+  .hero h1 {
+    font-size: 28px;
+  }
+  .hero p {
+    font-size: 15px;
+  }
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  .teacher-layout {
+    padding: 16px;
+  }
+  .nav-links {
+    display: none;
+  }
+}
+
+/* ===== 滚动条 ===== */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--text-lighter);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-light);
+}
+
+/* ===== 页脚 ===== */
+.footer {
+  text-align: center;
+  padding: 24px;
+  color: var(--text-lighter);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+  background: var(--card);
+}
+</style>
+</head>
+<body>
+
+<!-- 顶部导航栏 -->
+<nav class="navbar">
+  <div class="nav-logo" onclick="navigateTo('home')">
+    <div class="nav-logo-icon">Qt</div>
+    <span>Qt实验课智能助教</span>
+  </div>
+  <div class="nav-links">
+    <span class="nav-link" onclick="navigateTo('home')">首页</span>
+    <span class="nav-link" onclick="navigateTo('student')">学生端</span>
+    <span class="nav-link" onclick="navigateTo('teacher')">教师端</span>
+    <span class="nav-link" onclick="navigateTo('knowledge')">知识库</span>
+  </div>
+</nav>
+
+<div class="main-container">
+
+<!-- ===== 首页视图 ===== -->
+<div id="view-home" class="view active">
+  <div class="hero">
+    <div class="hero-content">
+      <h1>Qt嵌入式开发实验课</h1>
+      <p>智能助教系统 · 陪伴式学习 · 启发式教学</p>
+      <p style="font-size: 14px; opacity: 0.8;">Qt 6.9.2 + Qt Creator 17.0.1 + MinGW 64-bit + CMake</p>
+      <span class="hero-tag">🎯 引导为主，绝不直接给出完整代码</span>
+    </div>
+  </div>
+
+  <div class="role-section">
+    <div class="role-cards">
+      <div class="role-card student" onclick="navigateTo('student')">
+        <div class="role-icon">👨‍🎓</div>
+        <h3>我是学生</h3>
+        <p>实验指导 · 代码检查 · 错误调试 · 学习签到</p>
+        <span class="role-btn">进入学生端</span>
+      </div>
+      <div class="role-card teacher" onclick="navigateTo('teacher')">
+        <div class="role-icon">👨‍🏫</div>
+        <h3>我是教师</h3>
+        <p>教学仪表盘 · 互动管理 · 质量监测 · 成绩报告</p>
+        <span class="role-btn">进入教师端</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="quick-links">
+    <h2>📚 快速入口</h2>
+    <div class="quick-grid">
+      <div class="quick-item" onclick="navigateTo('knowledge/widgets')">
+        <div class="quick-item-icon">🔧</div>
+        <span>控件速查</span>
+      </div>
+      <div class="quick-item" onclick="navigateTo('knowledge/errors')">
+        <div class="quick-item-icon">🐛</div>
+        <span>常见错误</span>
+      </div>
+      <div class="quick-item" onclick="navigateTo('knowledge/experiments')">
+        <div class="quick-item-icon">🧪</div>
+        <span>实验指导</span>
+      </div>
+      <div class="quick-item" onclick="navigateTo('knowledge/install')">
+        <div class="quick-item-icon">⚙️</div>
+        <span>安装指南</span>
+      </div>
+      <div class="quick-item" onclick="navigateTo('knowledge/commands')">
+        <div class="quick-item-icon">📋</div>
+        <span>指令速查</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Qt实验课智能助教系统 © 2025 · 基于启发式教学理念设计
+  </div>
+</div>
+
+<!-- ===== 学生端视图 ===== -->
+<div id="view-student" class="view">
+  <div class="student-layout">
+    <div class="student-sidebar">
+      <div class="sidebar-item active" data-stu-tab="experiments" onclick="switchStudentTab('experiments')">
+        <span class="sidebar-item-icon">🧪</span>
+        <span>实验中心</span>
+      </div>
+      <div class="sidebar-item" data-stu-tab="checkcode" onclick="switchStudentTab('checkcode')">
+        <span class="sidebar-item-icon">🔍</span>
+        <span>代码检查</span>
+      </div>
+      <div class="sidebar-item" data-stu-tab="debug" onclick="switchStudentTab('debug')">
+        <span class="sidebar-item-icon">🐛</span>
+        <span>错误调试</span>
+      </div>
+      <div class="sidebar-item" data-stu-tab="checkin" onclick="switchStudentTab('checkin')">
+        <span class="sidebar-item-icon">✅</span>
+        <span>实验签到</span>
+      </div>
+      <div class="sidebar-item" data-stu-tab="submit" onclick="switchStudentTab('submit')">
+        <span class="sidebar-item-icon">📤</span>
+        <span>提交实验</span>
+      </div>
+      <div class="sidebar-item" onclick="navigateTo('knowledge')">
+        <span class="sidebar-item-icon">📚</span>
+        <span>知识库</span>
+      </div>
+    </div>
+
+    <div class="student-content">
+      <!-- 实验中心 -->
+      <div id="stu-tab-experiments" class="stu-tab-content">
+        <h2 style="margin-bottom: 20px;">🧪 实验中心</h2>
+        <div id="exp-list" class="exp-grid"></div>
+      </div>
+
+      <!-- 实验详情 -->
+      <div id="stu-tab-exp-detail" class="stu-tab-content" style="display:none;">
+        <button class="btn btn-secondary" onclick="switchStudentTab('experiments')" style="margin-bottom: 16px;">← 返回实验列表</button>
+        <div id="exp-detail-content"></div>
+      </div>
+
+      <!-- 代码检查 -->
+      <div id="stu-tab-checkcode" class="stu-tab-content" style="display:none;">
+        <h2 style="margin-bottom: 20px;">🔍 代码检查</h2>
+        <div class="code-editor-container">
+          <div class="code-header">
+            <span class="code-dot red"></span>
+            <span class="code-dot yellow"></span>
+            <span class="code-dot green"></span>
+            <span style="margin-left: 8px;">mainwindow.cpp</span>
+          </div>
+          <textarea id="codeInput" class="code-editor" placeholder="在此粘贴你的代码，AI将自动检查：
+• 头文件包含是否正确
+• 信号与槽语法是否规范
+• 常见错误模式
+• 代码风格建议"></textarea>
+        </div>
+        <div style="display: flex; gap: 12px; margin-bottom: 20px;">
+          <button class="btn btn-primary" onclick="checkCode()">🚀 检查代码</button>
+          <button class="btn btn-secondary" onclick="loadSampleCode()">📝 加载示例代码</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('codeInput').value=''; document.getElementById('checkResult').classList.remove('show')">🗑️ 清空</button>
+        </div>
+        <div id="checkResult" class="check-result"></div>
+      </div>
+
+      <!-- 错误调试 -->
+      <div id="stu-tab-debug" class="stu-tab-content" style="display:none;">
+        <h2 style="margin-bottom: 20px;">🐛 错误调试</h2>
+        <div class="card">
+          <div class="card-title">
+            <div class="card-title-icon">💡</div>
+            粘贴错误信息，AI将自动诊断
+          </div>
+          <textarea id="debugInput" class="debug-input" placeholder="在此粘贴编译错误或运行时错误信息，例如：
+fatal error: QPushButton: No such file or directory
+collect2.exe: error: ld returned 1 exit status
+undefined reference to vtable for MainWindow
+no matching member function for call to 'connect'"></textarea>
+          <button class="btn btn-primary" onclick="diagnoseError()">🔍 诊断错误</button>
+        </div>
+        <div id="debugResult" class="debug-result"></div>
+      </div>
+
+      <!-- 签到 -->
+      <div id="stu-tab-checkin" class="stu-tab-content" style="display:none;">
+        <div class="checkin-form">
+          <div id="checkin-form-inner">
+            <h2>✅ 实验签到</h2>
+            <p class="subtitle">请填写以下信息完成本次实验课签到</p>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">姓名<span class="required">*</span></label>
+                <input type="text" class="form-input" id="ci_name" placeholder="请输入姓名">
+              </div>
+              <div class="form-group">
+                <label class="form-label">学号<span class="required">*</span></label>
+                <input type="text" class="form-input" id="ci_stuid" placeholder="请输入学号">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">班级<span class="required">*</span></label>
+                <select class="form-input" id="ci_class">
+                  <option value="">请选择班级</option>
+                  <option value="信息工程24201">信息工程24201</option>
+                  <option value="信息工程24202">信息工程24202</option>
+                  <option value="信息工程24203">信息工程24203</option>
+                  <option value="信息工程24204">信息工程24204</option>
+                  <option value="信息工程24205">信息工程24205</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">当前实验<span class="required">*</span></label>
+                <select class="form-select" id="ci_exp">
+                  <option value="">请选择实验</option>
+                  <option value="实验一">实验一：停车场实时计时与可视化</option>
+                  <option value="实验二">实验二：数据持久化与高级存储</option>
+                  <option value="实验三">实验三：瞬时动态车位信息显示</option>
+                  <option value="实验四">实验四：自定义系统设计</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">当前进度</label>
+                <select class="form-select" id="ci_progress">
+                  <option value="刚开始">刚开始</option>
+                  <option value="步骤1">步骤1 - 项目创建</option>
+                  <option value="步骤2">步骤2 - UI设计</option>
+                  <option value="步骤3">步骤3 - 信号槽连接</option>
+                  <option value="步骤4">步骤4 - 功能实现</option>
+                  <option value="已完成">已完成</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">难度评价</label>
+                <div class="rating-group">
+                  <div class="rating-item" onclick="selectDifficulty(this, '简单')">简单</div>
+                  <div class="rating-item" onclick="selectDifficulty(this, '中等')">中等</div>
+                  <div class="rating-item" onclick="selectDifficulty(this, '较难')">较难</div>
+                  <div class="rating-item" onclick="selectDifficulty(this, '困难')">困难</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">已掌握知识点</label>
+              <input type="text" class="form-input" id="ci_knowledge" placeholder="如：信号槽连接、QLCDNumber使用、布局管理">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">反馈与问题</label>
+              <textarea class="form-textarea" id="ci_feedback" placeholder="有什么问题或建议？（选填）"></textarea>
+            </div>
+
+            <button class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 16px;" onclick="submitCheckin()">📝 提交签到</button>
+          </div>
+          
+          <div id="checkin-success" class="checkin-success">
+            <div class="success-icon">✓</div>
+            <h3>签到成功！</h3>
+            <p>已记录你的签到信息</p>
+            <button class="btn btn-secondary" style="margin-top: 20px;" onclick="resetCheckin()">再次签到</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 提交实验 -->
+      <div id="stu-tab-submit" class="stu-tab-content" style="display:none;">
+        <div class="submit-container">
+          <h2 style="margin-bottom: 20px;">📤 提交实验</h2>
+          <div class="submit-card">
+            <div class="score-display">
+              <div class="score-number">85</div>
+              <div class="score-label">综合评分（模拟）</div>
+            </div>
+            
+            <div class="submit-summary">
+              <div class="summary-item">
+                <span class="summary-label">实验项目</span>
+                <span class="summary-value">停车场管理系统</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">功能完整性</span>
+                <span class="summary-value">⭐⭐⭐⭐ 4/5</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">代码规范性</span>
+                <span class="summary-value">⭐⭐⭐⭐⭐ 5/5</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">界面设计</span>
+                <span class="summary-value">⭐⭐⭐⭐ 4/5</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">创新性</span>
+                <span class="summary-value">⭐⭐⭐ 3/5</span>
+              </div>
+            </div>
+
+            <h3 style="margin-bottom: 12px; color: var(--text);">📝 实验小结</h3>
+            <p style="color: var(--text-light); line-height: 1.8; margin-bottom: 12px;">
+              本次实验你完成了停车场管理系统的核心功能开发，掌握了以下知识点：
+            </p>
+            <ul style="color: var(--text-light); padding-left: 20px; line-height: 2;">
+              <li>✅ Qt Widgets Application 项目创建流程</li>
+              <li>✅ 常用控件（QPushButton、QLabel、QLineEdit、QLCDNumber）的使用</li>
+              <li>✅ Qt Designer 可视化布局设计</li>
+              <li>✅ 信号与槽的基本连接（新式语法）</li>
+              <li>✅ QTimer 定时器的使用</li>
+            </ul>
+            
+            <div style="margin-top: 20px; padding: 16px; background: #FFF8E7; border-radius: 8px;">
+              <h4 style="color: var(--warning); margin-bottom: 8px;">💡 改进建议</h4>
+              <ul style="color: #7D6608; padding-left: 20px; font-size: 13px; line-height: 1.8;">
+                <li>可以增加更多的错误处理和边界条件判断</li>
+                <li>建议在代码中添加更详细的注释</li>
+                <li>可以尝试使用 Model/View 架构优化数据展示</li>
+              </ul>
+            </div>
+
+            <div style="margin-top: 24px; text-align: center;">
+              <button class="btn btn-primary" style="padding: 14px 40px; font-size: 16px;" onclick="confirmSubmit()">✅ 确认提交</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 教师端视图 ===== -->
+<div id="view-teacher" class="view">
+  <div class="teacher-layout">
+    <h2 style="margin-bottom: 20px;">👨‍🏫 教师端 · 教学管理</h2>
+    
+    <div class="teacher-tabs">
+      <div class="teacher-tab active" data-tea-tab="dashboard" onclick="switchTeacherTab('dashboard')">📊 仪表盘</div>
+      <div class="teacher-tab" data-tea-tab="interact" onclick="switchTeacherTab('interact')">💬 互动管理</div>
+      <div class="teacher-tab" data-tea-tab="quality" onclick="switchTeacherTab('quality')">📈 质量监测</div>
+      <div class="teacher-tab" data-tea-tab="students" onclick="switchTeacherTab('students')">👥 学生管理</div>
+      <div class="teacher-tab" data-tea-tab="report" onclick="switchTeacherTab('report')">📋 总结报告</div>
+    </div>
+
+    <!-- 仪表盘 -->
+    <div id="tea-tab-dashboard" class="tea-tab-content">
+      <div class="stats-grid">
+        <div class="stat-card success">
+          <div class="stat-label">签到人数</div>
+          <div class="stat-value"><span id="dash-checkin-count">28</span>/32</div>
+          <div class="stat-sub">到课率 <span id="dash-checkin-rate">87.5</span>%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">平均实验进度</div>
+          <div class="stat-value">68%</div>
+          <div class="stat-sub">步骤3/5</div>
+        </div>
+        <div class="stat-card warning">
+          <div class="stat-label">卡住学生</div>
+          <div class="stat-value">5</div>
+          <div class="stat-sub">需要关注</div>
+        </div>
+        <div class="stat-card danger">
+          <div class="stat-label">待处理提问</div>
+          <div class="stat-value">3</div>
+          <div class="stat-sub">AI已解答: 24</div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-title">
+            <div class="card-title-icon">🚨</div>
+            卡住学生名单
+          </div>
+          <ul class="stuck-list">
+            <li class="stuck-item">
+              <div class="stuck-info">
+                <div class="stuck-avatar">张</div>
+                <div>
+                  <div class="stuck-name">张同学</div>
+                  <div class="stuck-detail">实验二 · 步骤3 · 卡住18分钟</div>
+                </div>
+              </div>
+              <span class="stuck-badge">信号槽问题</span>
+            </li>
+            <li class="stuck-item">
+              <div class="stuck-info">
+                <div class="stuck-avatar">李</div>
+                <div>
+                  <div class="stuck-name">李同学</div>
+                  <div class="stuck-detail">实验二 · 步骤2 · 卡住25分钟</div>
+                </div>
+              </div>
+              <span class="stuck-badge">头文件错误</span>
+            </li>
+            <li class="stuck-item">
+              <div class="stuck-info">
+                <div class="stuck-avatar">王</div>
+                <div>
+                  <div class="stuck-name">王同学</div>
+                  <div class="stuck-detail">实验一 · 步骤4 · 卡住12分钟</div>
+                </div>
+              </div>
+              <span class="stuck-badge">编译错误</span>
+            </li>
+            <li class="stuck-item">
+              <div class="stuck-info">
+                <div class="stuck-avatar">赵</div>
+                <div>
+                  <div class="stuck-name">赵同学</div>
+                  <div class="stuck-detail">实验三 · 步骤2 · 卡住30分钟</div>
+                </div>
+              </div>
+              <span class="stuck-badge">Model/View</span>
+            </li>
+            <li class="stuck-item">
+              <div class="stuck-info">
+                <div class="stuck-avatar">陈</div>
+                <div>
+                  <div class="stuck-name">陈同学</div>
+                  <div class="stuck-detail">实验二 · 步骤3 · 卡住15分钟</div>
+                </div>
+              </div>
+              <span class="stuck-badge">文件操作</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <div class="card-title-icon">💬</div>
+            AI解答统计
+          </div>
+          <div class="error-type-chart">
+            <div class="error-type-item">
+              <div class="error-type-num">24</div>
+              <div class="error-type-label">已解答问题</div>
+            </div>
+            <div class="error-type-item">
+              <div class="error-type-num">3</div>
+              <div class="error-type-label">待人工处理</div>
+            </div>
+            <div class="error-type-item">
+              <div class="error-type-num">89%</div>
+              <div class="error-type-label">AI解决率</div>
+            </div>
+            <div class="error-type-item">
+              <div class="error-type-num">2.3</div>
+              <div class="error-type-label">平均响应(秒)</div>
+            </div>
+          </div>
+          
+          <h4 style="margin-top: 20px; margin-bottom: 10px; color: var(--text);">错误类型分布</h4>
+          <div style="padding: 4px 0;">
+            <div style="display: flex; align-items: center; margin-bottom: 8px;">
+              <span style="width: 90px; font-size: 12px; color: var(--text-light);">编译错误</span>
+              <div style="flex: 1; height: 16px; background: var(--bg); border-radius: 8px; overflow: hidden;">
+                <div style="width: 45%; height: 100%; background: var(--primary); border-radius: 8px;"></div>
+              </div>
+              <span style="width: 30px; text-align: right; font-size: 12px;">45%</span>
+            </div>
+            <div style="display: flex; align-items: center; margin-bottom: 8px;">
+              <span style="width: 90px; font-size: 12px; color: var(--text-light);">信号槽</span>
+              <div style="flex: 1; height: 16px; background: var(--bg); border-radius: 8px; overflow: hidden;">
+                <div style="width: 25%; height: 100%; background: var(--warning); border-radius: 8px;"></div>
+              </div>
+              <span style="width: 30px; text-align: right; font-size: 12px;">25%</span>
+            </div>
+            <div style="display: flex; align-items: center; margin-bottom: 8px;">
+              <span style="width: 90px; font-size: 12px; color: var(--text-light);">头文件</span>
+              <div style="flex: 1; height: 16px; background: var(--bg); border-radius: 8px; overflow: hidden;">
+                <div style="width: 15%; height: 100%; background: var(--success); border-radius: 8px;"></div>
+              </div>
+              <span style="width: 30px; text-align: right; font-size: 12px;">15%</span>
+            </div>
+            <div style="display: flex; align-items: center;">
+              <span style="width: 90px; font-size: 12px; color: var(--text-light);">其他</span>
+              <div style="flex: 1; height: 16px; background: var(--bg); border-radius: 8px; overflow: hidden;">
+                <div style="width: 15%; height: 100%; background: var(--info); border-radius: 8px;"></div>
+              </div>
+              <span style="width: 30px; text-align: right; font-size: 12px;">15%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 互动管理 -->
+    <div id="tea-tab-interact" class="tea-tab-content" style="display:none;">
+      <div class="dashboard-grid">
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <div class="card-title-icon">⏳</div>
+              待处理提问队列
+            </div>
+            <div class="question-card">
+              <div class="question-header">
+                <div class="question-meta">
+                  <div class="question-avatar">张</div>
+                  <div>
+                    <div class="question-student">张同学 · 计科2301</div>
+                    <div class="question-time">2分钟前</div>
+                  </div>
+                </div>
+                <span class="badge danger">待处理</span>
+              </div>
+              <div class="question-content">老师，我的connect函数报错说no matching member function，代码是 connect(ui->pushButton, SIGNAL(clicked()), this, SLOT(onClick())) ，请问哪里错了？</div>
+              <button class="btn btn-primary btn-sm" style="padding: 6px 16px; font-size: 12px;">回复学生</button>
+            </div>
+            <div class="question-card">
+              <div class="question-header">
+                <div class="question-meta">
+                  <div class="question-avatar">李</div>
+                  <div>
+                    <div class="question-student">李同学 · 计科2301</div>
+                    <div class="question-time">5分钟前</div>
+                  </div>
+                </div>
+                <span class="badge danger">待处理</span>
+              </div>
+              <div class="question-content">程序运行后直接闪退，但是编译没有错误，debug也看不出问题，可能是什么原因？</div>
+              <button class="btn btn-primary btn-sm" style="padding: 6px 16px; font-size: 12px;">回复学生</button>
+            </div>
+            <div class="question-card">
+              <div class="question-header">
+                <div class="question-meta">
+                  <div class="question-avatar">赵</div>
+                  <div>
+                    <div class="question-student">赵同学 · 计科2302</div>
+                    <div class="question-time">8分钟前</div>
+                  </div>
+                </div>
+                <span class="badge danger">待处理</span>
+              </div>
+              <div class="question-content">QTableView和QTableWidget有什么区别？什么时候用哪个比较好？</div>
+              <button class="btn btn-primary btn-sm" style="padding: 6px 16px; font-size: 12px;">回复学生</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <div class="card-title-icon">✅</div>
+              AI已解答（最近5条）
+            </div>
+            <div class="question-card answered">
+              <div class="question-header">
+                <div class="question-meta">
+                  <div class="question-avatar">王</div>
+                  <div>
+                    <div class="question-student">王同学 · 计科2301</div>
+                    <div class="question-time">12分钟前</div>
+                  </div>
+                </div>
+                <span class="badge success">AI已解答</span>
+              </div>
+              <div class="question-content">undefined reference to vtable for MainWindow 这个错误怎么解决？</div>
+              <div class="question-answer">
+                <strong>AI回复：</strong>这是因为你在.h文件中添加了Q_OBJECT宏但没有重新运行qmake。解决方法：菜单栏 → 构建 → 运行qmake，然后重新构建项目即可。
+              </div>
+            </div>
+            <div class="question-card answered">
+              <div class="question-header">
+                <div class="question-meta">
+                  <div class="question-avatar">刘</div>
+                  <div>
+                    <div class="question-student">刘同学 · 计科2302</div>
+                    <div class="question-time">18分钟前</div>
+                  </div>
+                </div>
+                <span class="badge success">AI已解答</span>
+              </div>
+              <div class="question-content">QFile打开文件失败是什么原因？</div>
+              <div class="question-answer">
+                <strong>AI回复：</strong>常见原因有：1) 文件路径不正确（注意相对路径和工作目录）；2) 文件权限不足；3) 文件被其他程序占用。建议使用绝对路径测试，并检查open()的返回值。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <div class="card-title-icon">🔥</div>
+            高频问题 TOP5
+          </div>
+          <ul class="top5-list">
+            <li class="top5-item">
+              <div class="top5-rank">1</div>
+              <div class="top5-question">信号与槽 connect 语法错误</div>
+              <span class="top5-count">8次</span>
+            </li>
+            <li class="top5-item">
+              <div class="top5-rank">2</div>
+              <div class="top5-question">undefined reference to vtable</div>
+              <span class="top5-count">6次</span>
+            </li>
+            <li class="top5-item">
+              <div class="top5-rank">3</div>
+              <div class="top5-question">头文件大小写错误</div>
+              <span class="top5-count">5次</span>
+            </li>
+            <li class="top5-item">
+              <div class="top5-rank">4</div>
+              <div class="top5-question">中文路径编译失败</div>
+              <span class="top5-count">4次</span>
+            </li>
+            <li class="top5-item">
+              <div class="top5-rank">5</div>
+              <div class="top5-question">程序闪退/崩溃排查</div>
+              <span class="top5-count">3次</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 质量监测 -->
+    <div id="tea-tab-quality" class="tea-tab-content" style="display:none;">
+      <div class="warning-alert">
+        <div class="warning-alert-icon">⚠️</div>
+        <div class="warning-alert-content">
+          <h4>教学质量预警</h4>
+          <p>实验二步骤3（信号槽连接）通过率仅67%，低于80%的预警阈值。建议在下节课前统一回顾信号槽知识点，并准备额外的练习题目。</p>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-title">
+            <div class="card-title-icon">📊</div>
+            各步骤通过率
+          </div>
+          <div class="step-pass-rate">
+            <div class="step-pass-row">
+              <span class="step-name">步骤1：项目创建</span>
+              <div class="step-bar-container">
+                <div class="step-bar-fill" style="width: 100%;">100%</div>
+              </div>
+              <span class="step-percent">100%</span>
+            </div>
+            <div class="step-pass-row">
+              <span class="step-name">步骤2：UI设计</span>
+              <div class="step-bar-container">
+                <div class="step-bar-fill" style="width: 93%;">93%</div>
+              </div>
+              <span class="step-percent">93%</span>
+            </div>
+            <div class="step-pass-row">
+              <span class="step-name">步骤3：信号槽连接</span>
+              <div class="step-bar-container">
+                <div class="step-bar-fill danger" style="width: 67%;">67%</div>
+              </div>
+              <span class="step-percent" style="color: var(--danger);">67%</span>
+            </div>
+            <div class="step-pass-row">
+              <span class="step-name">步骤4：功能实现</span>
+              <div class="step-bar-container">
+                <div class="step-bar-fill warning" style="width: 78%;">78%</div>
+              </div>
+              <span class="step-percent" style="color: var(--warning);">78%</span>
+            </div>
+            <div class="step-pass-row">
+              <span class="step-name">步骤5：调试优化</span>
+              <div class="step-bar-container">
+                <div class="step-bar-fill warning" style="width: 72%;">72%</div>
+              </div>
+              <span class="step-percent" style="color: var(--warning);">72%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <div class="card-title-icon">🐛</div>
+            错误类型分布
+          </div>
+          <div class="error-type-chart" style="grid-template-columns: repeat(2, 1fr);">
+            <div class="error-type-item">
+              <div class="error-type-num" style="color: var(--danger);">14</div>
+              <div class="error-type-label">编译环境错误</div>
+            </div>
+            <div class="error-type-item">
+              <div class="error-type-num" style="color: var(--warning);">11</div>
+              <div class="error-type-label">头文件包含错误</div>
+            </div>
+            <div class="error-type-item">
+              <div class="error-type-num" style="color: var(--primary);">18</div>
+              <div class="error-type-label">信号与槽错误</div>
+            </div>
+            <div class="error-type-item">
+              <div class="error-type-num" style="color: var(--info);">7</div>
+              <div class="error-type-label">UI文件错误</div>
+            </div>
+            <div class="error-type-item">
+              <div class="error-type-num" style="color: #9B59B6;">
+                5
+              </div>
+              <div class="error-type-label">运行时错误</div>
+            </div>
+            <div class="error-type-item">
+              <div class="error-type-num" style="color: var(--success);">4</div>
+              <div class="error-type-label">其他问题</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-icon">🧠</div>
+          知识点掌握情况
+        </div>
+        <div class="dashboard-grid">
+          <div>
+            <div class="step-pass-row">
+              <span class="step-name">Qt项目创建</span>
+              <div class="step-bar-container">
+                <div class="step-bar-fill" style="width: 95%;">95%</div>
+              </div>
+              <span class="step-percent">95%</span>
+            </div>
+            <div class="step-pass-row">
+              <span class="step-name">控件使用</span>
+              <div class="step-bar-container">
+                <div class="step-bar-fill" style="width: 88%;">88%</div>
+              </div>
+              <span class="step-percent">88%</span>
+            </div>
+            <div class="step-pass-row">
+              <span class="step-name">布局管理</span>
+              <div class="step-bar-container">
+                <div class="step-bar-fill" style="width: 82%;">82%</div>
+              </div>
+              <span class="step-percent">82%</span>
+            </div>
+            <div class="step-pass-row">
+              <span class="step-name">信号与槽</span>
+              <div class="step-bar-container">
+                <div class="step-bar-fill danger" style="width: 65%;">65%</div>
+              </div>
+              <span class="step-percent" style="color: var(--danger);">65%</span>
+            </div>
+          </div>
+          <div>
+            <div class="step-pass-row">
+              <span class="step-name">Model/View</span>
+              <div class="step-bar-container">
+                <div class="step-bar-fill warning" style="width: 70%;">70%</div>
+              </div>
+              <span class="step-percent" style="color: var(--warning);">70%</span>
+            </div>
+            <div class="step-pass-row">
+              <span class="step-name">文件I/O</span>
+              <div class="step-bar-container">
+                <div class="step-bar-fill" style="width: 80%;">80%</div>
+              </div>
+              <span class="step-percent">80%</span>
+            </div>
+            <div class="step-pass-row">
+              <span class="step-name">定时器使用</span>
+              <div class="step-bar-container">
+                <div class="step-bar-fill" style="width: 85%;">85%</div>
+              </div>
+              <span class="step-percent">85%</span>
+            </div>
+            <div class="step-pass-row">
+              <span class="step-name">调试排错</span>
+              <div class="step-bar-container">
+                <div class="step-bar-fill warning" style="width: 72%;">72%</div>
+              </div>
+              <span class="step-percent" style="color: var(--warning);">72%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 学生管理 -->
+    <div id="tea-tab-students" class="tea-tab-content" style="display:none;">
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-icon">📋</div>
+          签到记录
+          <span class="badge primary" style="margin-left: auto;" id="stu-count-badge">共 0 人签到</span>
+        </div>
+        <div class="table-container">
+          <table class="data-table" id="checkin-table">
+            <thead>
+              <tr>
+                <th>姓名</th>
+                <th>学号</th>
+                <th>班级</th>
+                <th>实验</th>
+                <th>进度</th>
+                <th>难度</th>
+                <th>已掌握知识点</th>
+                <th>签到时间</th>
+              </tr>
+            </thead>
+            <tbody id="checkin-table-body">
+              <tr><td colspan="8" style="text-align: center; color: var(--text-lighter); padding: 40px;">暂无签到记录</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-title">
+            <div class="card-title-icon">👥</div>
+            分组情况
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+            <div style="background: var(--bg); padding: 12px; border-radius: 8px;">
+              <h4 style="font-size: 14px; margin-bottom: 8px;">第一组（8人）</h4>
+              <p style="font-size: 12px; color: var(--text-light);">张同学、李同学、王同学、赵同学、陈同学、刘同学、杨同学、黄同学</p>
+            </div>
+            <div style="background: var(--bg); padding: 12px; border-radius: 8px;">
+              <h4 style="font-size: 14px; margin-bottom: 8px;">第二组（8人）</h4>
+              <p style="font-size: 12px; color: var(--text-light);">周同学、吴同学、徐同学、孙同学、马同学、朱同学、胡同学、林同学</p>
+            </div>
+            <div style="background: var(--bg); padding: 12px; border-radius: 8px;">
+              <h4 style="font-size: 14px; margin-bottom: 8px;">第三组（8人）</h4>
+              <p style="font-size: 12px; color: var(--text-light);">郭同学、何同学、高同学、罗同学、郑同学、梁同学、谢同学、宋同学</p>
+            </div>
+            <div style="background: var(--bg); padding: 12px; border-radius: 8px;">
+              <h4 style="font-size: 14px; margin-bottom: 8px;">第四组（8人）</h4>
+              <p style="font-size: 12px; color: var(--text-light);">唐同学、许同学、韩同学、冯同学、邓同学、曹同学、彭同学、曾同学</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <div class="card-title-icon">🏆</div>
+            积分排名
+          </div>
+          <div class="rank-item">
+            <div class="rank-number">1</div>
+            <div class="rank-info">
+              <div class="rank-name">王同学</div>
+              <div class="rank-id">20230103 · 计科2301</div>
+            </div>
+            <div class="rank-score">985分</div>
+          </div>
+          <div class="rank-item">
+            <div class="rank-number">2</div>
+            <div class="rank-info">
+              <div class="rank-name">陈同学</div>
+              <div class="rank-id">20230105 · 计科2301</div>
+            </div>
+            <div class="rank-score">952分</div>
+          </div>
+          <div class="rank-item">
+            <div class="rank-number">3</div>
+            <div class="rank-info">
+              <div class="rank-name">刘同学</div>
+              <div class="rank-id">20230206 · 计科2302</div>
+            </div>
+            <div class="rank-score">928分</div>
+          </div>
+          <div class="rank-item">
+            <div class="rank-number">4</div>
+            <div class="rank-info">
+              <div class="rank-name">杨同学</div>
+              <div class="rank-id">20230107 · 计科2301</div>
+            </div>
+            <div class="rank-score">896分</div>
+          </div>
+          <div class="rank-item">
+            <div class="rank-number">5</div>
+            <div class="rank-info">
+              <div class="rank-name">周同学</div>
+              <div class="rank-id">20230201 · 计科2302</div>
+            </div>
+            <div class="rank-score">875分</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 总结报告 -->
+    <div id="tea-tab-report" class="tea-tab-content" style="display:none;">
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-icon">📋</div>
+          实验课总结报告
+          <span class="badge primary" style="margin-left: auto;">实验二 · 第2周</span>
+        </div>
+        
+        <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+          <div class="stat-card">
+            <div class="stat-label">出勤人数</div>
+            <div class="stat-value">30/32</div>
+            <div class="stat-sub">到课率 93.8%</div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-label">完成率</div>
+            <div class="stat-value">75%</div>
+            <div class="stat-sub">24人完成实验</div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-label">平均成绩</div>
+            <div class="stat-value">82.5</div>
+            <div class="stat-sub">较上次 +3.2</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">AI辅助次数</div>
+            <div class="stat-value">56</div>
+            <div class="stat-sub">人均 1.87 次</div>
+          </div>
+        </div>
+
+        <h3 style="margin: 24px 0 12px; color: var(--text);">📊 成绩分布</h3>
+        <div style="display: flex; align-items: flex-end; gap: 12px; height: 200px; padding: 20px 0; border-bottom: 1px solid var(--border);">
+          <div style="flex: 1; text-align: center;">
+            <div style="background: linear-gradient(to top, var(--danger), #E74C3C); height: 10%; width: 100%; border-radius: 6px 6px 0 0;"></div>
+            <div style="margin-top: 8px; font-size: 12px; color: var(--text-light);">0-59<br><strong>1人</strong></div>
+          </div>
+          <div style="flex: 1; text-align: center;">
+            <div style="background: linear-gradient(to top, var(--warning), #F39C12); height: 25%; width: 100%; border-radius: 6px 6px 0 0;"></div>
+            <div style="margin-top: 8px; font-size: 12px; color: var(--text-light);">60-69<br><strong>3人</strong></div>
+          </div>
+          <div style="flex: 1; text-align: center;">
+            <div style="background: linear-gradient(to top, var(--info), #3498DB); height: 35%; width: 100%; border-radius: 6px 6px 0 0;"></div>
+            <div style="margin-top: 8px; font-size: 12px; color: var(--text-light);">70-79<br><strong>8人</strong></div>
+          </div>
+          <div style="flex: 1; text-align: center;">
+            <div style="background: linear-gradient(to top, var(--primary), #5B6CFF); height: 55%; width: 100%; border-radius: 6px 6px 0 0;"></div>
+            <div style="margin-top: 8px; font-size: 12px; color: var(--text-light);">80-89<br><strong>12人</strong></div>
+          </div>
+          <div style="flex: 1; text-align: center;">
+            <div style="background: linear-gradient(to top, var(--success), #2ECC71); height: 25%; width: 100%; border-radius: 6px 6px 0 0;"></div>
+            <div style="margin-top: 8px; font-size: 12px; color: var(--text-light);">90-100<br><strong>6人</strong></div>
+          </div>
+        </div>
+
+        <h3 style="margin: 24px 0 12px; color: var(--text);">🎯 教学目标达成度</h3>
+        <div class="step-pass-rate">
+          <div class="step-pass-row">
+            <span class="step-name">项目创建流程</span>
+            <div class="step-bar-container">
+              <div class="step-bar-fill" style="width: 95%;">95%</div>
+            </div>
+            <span class="step-percent">95%</span>
+          </div>
+          <div class="step-pass-row">
+            <span class="step-name">控件使用能力</span>
+            <div class="step-bar-container">
+              <div class="step-bar-fill" style="width: 88%;">88%</div>
+            </div>
+            <span class="step-percent">88%</span>
+          </div>
+          <div class="step-pass-row">
+            <span class="step-name">信号槽理解</span>
+            <div class="step-bar-container">
+              <div class="step-bar-fill warning" style="width: 68%;">68%</div>
+            </div>
+            <span class="step-percent" style="color: var(--warning);">68%</span>
+          </div>
+          <div class="step-pass-row">
+            <span class="step-name">文件操作能力</span>
+            <div class="step-bar-container">
+              <div class="step-bar-fill" style="width: 80%;">80%</div>
+            </div>
+            <span class="step-percent">80%</span>
+          </div>
+          <div class="step-pass-row">
+            <span class="step-name">调试排错能力</span>
+            <div class="step-bar-container">
+              <div class="step-bar-fill warning" style="width: 72%;">72%</div>
+            </div>
+            <span class="step-percent" style="color: var(--warning);">72%</span>
+          </div>
+        </div>
+
+        <h3 style="margin: 24px 0 12px; color: var(--text);">💡 改进建议</h3>
+        <ul style="color: var(--text-light); padding-left: 20px; line-height: 2.2;">
+          <li><strong>信号槽知识点需要加强</strong>：步骤3通过率仅67%，建议增加1课时专项讲解和练习</li>
+          <li><strong>增加结对编程环节</strong>：鼓励学生互助学习，减少基础问题的重复提问</li>
+          <li><strong>优化实验指导书</strong>：针对头文件大小写、中文路径等常见错误，在实验开始前进行提醒</li>
+          <li><strong>增加拓展任务</strong>：对学有余力的学生，提供进阶功能需求，激发学习兴趣</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 知识库视图 ===== -->
+<div id="view-knowledge" class="view">
+  <div class="kb-layout">
+    <div class="kb-sidebar">
+      <input type="text" class="kb-search" id="kbSearch" placeholder="🔍 搜索知识库..." oninput="searchKnowledge(this.value)">
+      <div class="kb-categories">
+        <div class="kb-category active" data-kb-cat="widgets" onclick="switchKbCategory('widgets')">
+          <span>🔧</span> 控件速查
+        </div>
+        <div class="kb-category" data-kb-cat="errors" onclick="switchKbCategory('errors')">
+          <span>🐛</span> 常见错误
+        </div>
+        <div class="kb-category" data-kb-cat="experiments" onclick="switchKbCategory('experiments')">
+          <span>🧪</span> 实验指导
+        </div>
+        <div class="kb-category" data-kb-cat="install" onclick="switchKbCategory('install')">
+          <span>⚙️</span> 安装指南
+        </div>
+        <div class="kb-category" data-kb-cat="commands" onclick="switchKbCategory('commands')">
+          <span>📋</span> 指令速查
+        </div>
+      </div>
+    </div>
+
+    <div class="kb-content">
+      <!-- 控件速查 -->
+      <article class="kb-article active" id="kb-widgets">
+        <h2>🔧 Qt6 控件与信号槽速查表</h2>
+        <div class="article-meta">Qt实验课核心参考 · 常用控件 · 信号槽机制</div>
+
+        <h3>一、常用控件一览</h3>
+        <table>
+          <thead>
+            <tr><th>控件</th><th>头文件</th><th>核心用途</th><th>关键方法</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>QPushButton</td><td><code>&lt;QPushButton&gt;</code></td><td>按钮</td><td><code>setText()</code>, <code>setIcon()</code>, <code>clicked()</code></td></tr>
+            <tr><td>QLineEdit</td><td><code>&lt;QLineEdit&gt;</code></td><td>单行文本输入</td><td><code>setText()</code>, <code>text()</code>, <code>setEchoMode()</code></td></tr>
+            <tr><td>QLabel</td><td><code>&lt;QLabel&gt;</code></td><td>文本/图片显示</td><td><code>setText()</code>, <code>setPixmap()</code>, <code>adjustSize()</code></td></tr>
+            <tr><td>QTextBrowser</td><td><code>&lt;QTextBrowser&gt;</code></td><td>富文本浏览器</td><td><code>setHtml()</code>, <code>setOpenExternalLinks()</code></td></tr>
+            <tr><td>QListView</td><td><code>&lt;QListView&gt;</code></td><td>列表视图(Model/View)</td><td><code>setModel()</code>, <code>clicked(QModelIndex)</code></td></tr>
+            <tr><td>QTableView</td><td><code>&lt;QTableView&gt;</code></td><td>表格视图(Model/View)</td><td><code>setModel()</code>, <code>clicked(QModelIndex)</code></td></tr>
+            <tr><td>QListWidget</td><td><code>&lt;QListWidget&gt;</code></td><td>列表控件(Item-based)</td><td><code>addItem()</code>, <code>addItems()</code>, <code>currentItem()</code></td></tr>
+            <tr><td>QTableWidget</td><td><code>&lt;QTableWidget&gt;</code></td><td>表格控件(Item-based)</td><td><code>setRowCount()</code>, <code>setItem()</code>, <code>setHorizontalHeaderLabels()</code></td></tr>
+            <tr><td>QLCDNumber</td><td><code>&lt;QLCDNumber&gt;</code></td><td>数字显示</td><td><code>display()</code>, <code>setDigitCount()</code>, <code>setSegmentStyle()</code></td></tr>
+          </tbody>
+        </table>
+
+        <h3>二、QPushButton 完整用法</h3>
+        <pre><code>// 基本设置
+ui->pushButton->setText("&Save");  // &S 表示Alt+S快捷键
+
+// 创建菜单按钮
+QMenu *menu = new QMenu();
+menu->addAction("选项1");
+menu->addAction(QIcon(":/pic/favicon.ico"), "选项2");
+ui->pushButton_2->setMenu(menu);
+
+// 信号槽连接（新式语法，推荐）
+connect(ui->pushButton, &QPushButton::clicked, this, &MainWindow::push);
+connect(menu->actions().at(1), &QAction::triggered, this, &MainWindow::push);</code></pre>
+
+        <h3>三、QListView（Model/View 模式）</h3>
+        <pre><code>// 创建数据模型
+QStringList data;
+data << "苹果" << "香蕉" << "橘子" << "西瓜" << "葡萄";
+QStringListModel *model = new QStringListModel(data);
+
+// 设置模型
+ui->listView->setModel(model);
+
+// 点击事件
+connect(ui->listView, &QListView::clicked, this, &MainWindow::ListVOnclicked);</code></pre>
+
+        <h3>四、QTableView（Model/View 模式）</h3>
+        <pre><code>// 创建2行2列标准模型
+QStandardItemModel *model_2 = new QStandardItemModel(2, 2);
+
+// 设置表头
+model_2->setHorizontalHeaderLabels({"姓名", "年龄"});
+
+// 填充数据
+model_2->setItem(0, 0, new QStandardItem("张三"));
+model_2->setItem(0, 1, new QStandardItem("20"));
+model_2->setItem(1, 0, new QStandardItem("李四"));
+model_2->setItem(1, 1, new QStandardItem("21"));
+
+ui->tableView->setModel(model_2);</code></pre>
+
+        <h3>五、QListWidget（Item-based 模式）</h3>
+        <pre><code>// 添加文本项
+ui->listWidget->addItem("葡萄");
+ui->listWidget->addItem("橘子");
+
+// 添加带图标的项
+QListWidgetItem *item = new QListWidgetItem(QIcon(":/pic/favicon.ico"), "选项");
+ui->listWidget->addItem(item);
+
+// 批量添加
+QStringList items;
+items << "条目1" << "条目2" << "条目3";
+ui->listWidget->addItems(items);</code></pre>
+
+        <h3>六、QTableWidget（Item-based 模式）</h3>
+        <pre><code>// 设置5行5列
+ui->tableWidget->setRowCount(5);
+ui->tableWidget->setColumnCount(5);
+
+// 设置表头
+QStringList headers;
+headers << "ID" << "姓名" << "年龄" << "部门" << "工资";
+ui->tableWidget->setHorizontalHeaderLabels(headers);
+
+// 填充数据（用循环）
+for (int row = 0; row < 5; ++row) {
+    for (int col = 0; col < 5; ++col) {
+        QTableWidgetItem *item = new QTableWidgetItem(data[row][col]);
+        ui->tableWidget->setItem(row, col, item);
+    }
+}</code></pre>
+
+        <h3>七、QLineEdit 自动补全</h3>
+        <pre><code>// 设置自动补全
+QCompleter *completer = new QCompleter(wordlist, this);
+ui->lineEdit->setCompleter(completer);
+
+// 密码模式
+ui->lineEdit_2->setEchoMode(QLineEdit::Password);</code></pre>
+
+        <h3>八、QTextBrowser 富文本</h3>
+        <pre><code>ui->textBrowser->setHtml(
+    "<h1>欢迎使用Qt程序</h1>"
+    "<h2>以下是帮助文档</h2>"
+    "<a href='E:/QtProject/TXT/User.txt'>"
+    "<p>点击查看用户文件</p>"
+    "</a>"
+);
+ui->textBrowser->setOpenLinks(true);
+ui->textBrowser->setOpenExternalLinks(true);</code></pre>
+
+        <h3>九、QLCDNumber 数字显示</h3>
+        <pre><code>ui->lcdNumber->setDigitCount(11);  // 显示11位
+ui->lcdNumber->setStyleSheet("border:1px solid green;color: blue;background:yellow");
+ui->lcdNumber->setSegmentStyle(QLCDNumber::Filled);
+ui->lcdNumber->display(QString("%1").arg(123, 11, 16, QChar('0')));</code></pre>
+
+        <h3>十、信号与槽核心规则</h3>
+        <h4>新式语法（推荐，Qt5+）</h4>
+        <pre><code>// 控件信号 → 槽函数
+connect(ui->pushButton, &QPushButton::clicked, this, &MainWindow::onButtonClicked);
+
+// Lambda 表达式
+connect(ui->pushButton, &QPushButton::clicked, this, [this]() {
+    ui->label->setText("按钮被点击了！");
+});
+
+// 带参数的信号
+connect(ui->listView, &QListView::clicked, this, [this](const QModelIndex &index) {
+    qDebug() << "点击了第" << index.row() << "行";
+});</code></pre>
+
+        <h4>旧式语法（不推荐，Qt5之前）</h4>
+        <pre><code>// 宏语法，编译期不检查，容易出错
+connect(ui->pushButton, SIGNAL(clicked()), this, SLOT(push()));</code></pre>
+
+        <table>
+          <thead><tr><th>特性</th><th>新式语法</th><th>旧式语法(SIGNAL/SLOT)</th></tr></thead>
+          <tbody>
+            <tr><td>编译期检查</td><td>✅ 支持</td><td>❌ 不支持</td></tr>
+            <tr><td>重载函数</td><td>需显式转换</td><td>自动匹配</td></tr>
+            <tr><td>性能</td><td>更快</td><td>较慢</td></tr>
+            <tr><td>推荐度</td><td>强烈推荐</td><td>不推荐</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <!-- 常见错误 -->
+      <article class="kb-article" id="kb-errors">
+        <h2>🐛 Qt实验课常见错误与解决方案（FAQ）</h2>
+        <div class="article-meta">15个常见错误 · 诊断原因 · 修复方案</div>
+
+        <h3>一、编译环境类错误</h3>
+        
+        <h4>1. "找不到 Qt 版本" / "No Qt version configured"</h4>
+        <p><strong>原因</strong>：Qt Creator 未检测到已安装的 Qt 版本，或 Kit 配置错误。</p>
+        <p><strong>解决</strong>：</p>
+        <ul>
+          <li>菜单栏：编辑 → Preferences → Kits → Qt Versions → 手动添加 Qt 安装路径下的 <code>qmake.exe</code></li>
+          <li>确保 Kit 中选择了正确的 Qt 版本和编译器（Desktop Qt 6.9.2 MinGW 64-bit）</li>
+        </ul>
+
+        <h4>2. "CMake 错误：找不到 CMAKE_CXX_COMPILER"</h4>
+        <p><strong>原因</strong>：CMake 找不到 MinGW 编译器。</p>
+        <p><strong>解决</strong>：</p>
+        <ul>
+          <li>确保安装 Qt 时勾选了 MinGW 组件</li>
+          <li>如果使用 CMake，切换到 qmake 构建系统试试</li>
+        </ul>
+
+        <h4>3. 构建失败：中文路径问题</h4>
+        <p><strong>错误信息</strong>：<code>collect2.exe: error: ld returned 1 exit status</code></p>
+        <p><strong>原因</strong>：项目路径中包含中文字符或空格。</p>
+        <p><strong>解决</strong>：项目路径必须全英文，且建议不要有空格。例如 <code>E:\QtProjects\hello</code> 而非 <code>E:\Qt项目\hello</code></p>
+
+        <h3>二、头文件与包含类错误</h3>
+
+        <h4>4. "No such file or directory" - 找不到头文件</h4>
+        <p><strong>错误示例</strong>：<code>fatal error: QPushButton: No such file or directory</code></p>
+        <p><strong>原因</strong>：头文件名称写错，或忘记包含。</p>
+        <p><strong>正确写法</strong>：</p>
+        <pre><code>#include &lt;QPushButton&gt;   // 正确
+#include &lt;QPushbutton&gt;   // 错误！大小写敏感
+#include &lt;QLineEdit&gt;     // 正确
+#include &lt;QlineEdit&gt;     // 错误！大小写敏感</code></pre>
+
+        <h4>5. "undefined reference to vtable for XXX"</h4>
+        <p><strong>原因</strong>：在 .h 文件中声明了 <code>Q_OBJECT</code> 宏，但忘记在 .cpp 中实现，或没有重新运行 qmake。</p>
+        <p><strong>解决</strong>：</p>
+        <ul>
+          <li>菜单栏：构建 → 运行 qmake</li>
+          <li>然后重新构建</li>
+        </ul>
+
+        <h4>6. "incomplete type" 错误</h4>
+        <p><strong>错误示例</strong>：<code>invalid use of incomplete type 'class Ui::MainWindow'</code></p>
+        <p><strong>原因</strong>：忘记包含 UI 头文件。</p>
+        <p><strong>解决</strong>：</p>
+        <pre><code>#include "ui_mainwindow.h"  // 必须包含</code></pre>
+
+        <h3>三、信号与槽类错误（高频！）</h3>
+
+        <h4>7. "no matching member function for call to 'connect'"</h4>
+        <p><strong>原因</strong>：</p>
+        <ul>
+          <li>旧式宏语法中，信号/槽的签名写错了（如 <code>SIGNAL(clicked())</code> 少写了括号）</li>
+          <li>槽函数未在头文件中声明为 <code>private slots:</code> 或 <code>public slots:</code></li>
+          <li>参数类型不匹配</li>
+        </ul>
+        <p><strong>修复</strong>：使用新式语法，编译期就能检查出错误：</p>
+        <pre><code>connect(ui->pushButton, &QPushButton::clicked, this, &MainWindow::push);</code></pre>
+
+        <h4>8. 重载信号连接问题</h4>
+        <p><strong>错误示例</strong>：</p>
+        <pre><code>connect(ui->comboBox, &QComboBox::currentTextChanged, this, &MainWindow::onTextChanged);
+// 错误：currentTextChanged 有两个重载版本，编译器无法推断</code></pre>
+        <p><strong>解决</strong>：使用函数指针显式转换</p>
+        <pre><code>void (QComboBox::*fp)(const QString &) = &QComboBox::currentTextChanged;
+connect(ui->comboBox, fp, this, &MainWindow::onTextChanged);</code></pre>
+
+        <h4>9. 连接成功但槽函数不触发</h4>
+        <p><strong>常见原因</strong>：</p>
+        <ul>
+          <li>槽函数声明了但未在 .cpp 中实现</li>
+          <li>信号发送者和接收者的生命周期问题（对象已被销毁）</li>
+          <li><code>connect</code> 的返回值被忽略（应检查返回值，失败时 qDebug 输出警告）</li>
+        </ul>
+
+        <h3>四、UI 文件类错误</h3>
+
+        <h4>10. "ui->xxx 未定义"</h4>
+        <p><strong>错误示例</strong>：<code>'class Ui::MainWindow' has no member named 'listView'</code></p>
+        <p><strong>原因</strong>：</p>
+        <ul>
+          <li>UI 文件中的控件名称与代码中不一致（注意大小写）</li>
+          <li>修改了 .ui 文件后未重新构建</li>
+          <li>在 UI 文件中添加了控件，但代码中使用了错误的 <code>objectName</code></li>
+        </ul>
+        <p><strong>解决</strong>：打开 .ui 文件，检查控件的 objectName 属性，重新构建项目。</p>
+
+        <h4>11. "ui' was not declared in this scope"</h4>
+        <p><strong>原因</strong>：在 non-member 函数中使用了 <code>ui</code> 指针。</p>
+        <p><strong>解决</strong>：<code>ui</code> 是 <code>MainWindow</code> 类的成员变量，只能在 <code>MainWindow</code> 的成员函数中使用。</p>
+
+        <h3>五、运行时错误</h3>
+
+        <h4>12. 程序闪退 / 崩溃</h4>
+        <p><strong>常见原因</strong>：</p>
+        <ul>
+          <li>访问了空指针（如 <code>ui->xxx</code> 在 <code>setupUi</code> 之前调用）</li>
+          <li>在 <code>setupUi(this)</code> 之前使用了 <code>ui</code> 指针</li>
+          <li>数组越界</li>
+        </ul>
+        <p><strong>排查方法</strong>：</p>
+        <pre><code>// 使用 qDebug() 打印调试信息定位崩溃位置
+qDebug() << "程序运行到这里了";</code></pre>
+
+        <h4>13. "程序异常结束" / "crashed"</h4>
+        <p><strong>原因</strong>：大概率是空指针问题。</p>
+        <p><strong>检查</strong>：</p>
+        <pre><code>QPushButton *btn = ui->pushButton;
+if (btn) {
+    btn->setText("OK");  // 安全
+}</code></pre>
+
+        <h3>六、实验课停车场项目常见问题</h3>
+
+        <h4>14. 文件读写失败</h4>
+        <pre><code>QFile file("data.txt");
+if (!file.open(QFile::ReadWrite | QFile::Text)) {
+    qDebug() << "文件打开失败！";
+    return;
+}</code></pre>
+        <p><strong>注意</strong>：确保文件路径正确，使用绝对路径或相对路径时注意工作目录。</p>
+
+        <h4>15. 界面控件不显示</h4>
+        <p><strong>原因</strong>：在 Qt Designer 中拖拽了控件但忘记设置布局。</p>
+        <p><strong>解决</strong>：在 .ui 文件中，右键点击窗口空白处 → 布局 → 水平/垂直/栅格布局。</p>
+      </article>
+
+      <!-- 实验指导 -->
+      <article class="kb-article" id="kb-experiments">
+        <h2>🧪 Qt实验课——停车场管理系统实验指导</h2>
+        <div class="article-meta">4个实验 · 循序渐进 · 从基础到综合</div>
+
+        <h3>实验环境</h3>
+        <ul>
+          <li><strong>开发工具</strong>：Qt Creator 17.0.1（Community）</li>
+          <li><strong>Qt 版本</strong>：Qt 6.9.2</li>
+          <li><strong>编译器</strong>：MinGW 64-bit</li>
+          <li><strong>构建系统</strong>：CMake（推荐）/ qmake</li>
+          <li><strong>项目类型</strong>：Qt Widgets Application</li>
+        </ul>
+
+        <h3>实验一：停车场实时计时与可视化交互系统界面设计</h3>
+        <h4>实验目标</h4>
+        <ul>
+          <li>掌握 Qt Widgets Application 项目创建流程</li>
+          <li>掌握常用控件（QPushButton、QLabel、QLineEdit、QLCDNumber）的使用</li>
+          <li>掌握 Qt Designer 可视化布局设计</li>
+          <li>掌握信号与槽的基本连接（新式语法）</li>
+        </ul>
+        <h4>核心功能</h4>
+        <ul>
+          <li>车辆入场/出场时间记录</li>
+          <li>实时计时显示（QLCDNumber）</li>
+          <li>车位状态可视化（颜色区分：空闲=绿色，占用=红色）</li>
+          <li>停车费用计算与显示</li>
+        </ul>
+        <h4>关键知识点</h4>
+        <ul>
+          <li>QLCDNumber：<code>setDigitCount()</code>, <code>display()</code>, <code>setSegmentStyle()</code></li>
+          <li>QPushButton 信号：<code>clicked()</code></li>
+          <li>QTimer：定时器更新计时显示</li>
+          <li>布局管理：QVBoxLayout, QHBoxLayout, QGridLayout</li>
+        </ul>
+
+        <h3>实验二：停车场管理系统数据持久化与高级存储功能实现</h3>
+        <h4>实验目标</h4>
+        <ul>
+          <li>掌握 Model/View 架构（QListView、QTableView）</li>
+          <li>掌握 QFile 文件读写操作</li>
+          <li>掌握 QTableWidget 数据展示</li>
+          <li>掌握数据持久化存储</li>
+        </ul>
+        <h4>核心功能</h4>
+        <ul>
+          <li>停车记录列表展示（QTableView + QStandardItemModel）</li>
+          <li>停车记录增删改查</li>
+          <li>数据导出到文件（QFile + QTextStream）</li>
+          <li>历史记录查询</li>
+        </ul>
+        <h4>关键知识点</h4>
+        <ul>
+          <li>QStandardItemModel：<code>setHorizontalHeaderLabels()</code>, <code>setItem()</code></li>
+          <li>QFile：<code>open()</code>, <code>close()</code>, <code>QFile::ReadWrite | QFile::Text</code></li>
+          <li>QTextStream：流式读写</li>
+          <li>QStringListModel：简单列表模型</li>
+        </ul>
+
+        <h3>实验三：瞬时动态车位信息显示系统设计</h3>
+        <h4>实验目标</h4>
+        <ul>
+          <li>掌握 QListWidget 和 QTableWidget 的综合使用</li>
+          <li>掌握动态数据更新与界面刷新</li>
+          <li>掌握定时器与界面更新的配合</li>
+        </ul>
+        <h4>核心功能</h4>
+        <ul>
+          <li>实时车位状态矩阵显示（QTableWidget 动态更新）</li>
+          <li>空闲车位列表（QListWidget）</li>
+          <li>车位占用/释放实时切换</li>
+          <li>统计信息展示（总车位/已占用/空闲）</li>
+        </ul>
+        <h4>关键知识点</h4>
+        <ul>
+          <li>QTableWidget 动态更新：<code>setItem()</code>, <code>item()</code> 获取已有项</li>
+          <li>QListWidget 动态增删：<code>addItem()</code>, <code>takeItem()</code>, <code>clear()</code></li>
+          <li>QTimer 定时刷新：<code>start()</code>, <code>timeout()</code> 信号</li>
+        </ul>
+
+        <h3>实验四：自定义系统设计</h3>
+        <h4>实验目标</h4>
+        <ul>
+          <li>综合运用本学期所学知识</li>
+          <li>独立完成一个完整 Qt 桌面应用的设计与开发</li>
+          <li>培养系统设计思维和代码组织能力</li>
+        </ul>
+        <h4>选题方向（供参考）</h4>
+        <ul>
+          <li>班级管理系统（学生信息增删改查、成绩统计）</li>
+          <li>图书管理系统（借阅记录、库存管理）</li>
+          <li>日程管理工具（日历视图、提醒功能）</li>
+          <li>简单计算器（科学计算、历史记录）</li>
+        </ul>
+        <h4>评分标准</h4>
+        <ul>
+          <li>功能完整性（40%）</li>
+          <li>代码规范性（20%）：命名规范、注释清晰、无冗余代码</li>
+          <li>界面设计（20%）：布局合理、美观大方</li>
+          <li>创新性（20%）：功能创新、技术亮点</li>
+        </ul>
+
+        <h3>课程教学单元概览</h3>
+        <table>
+          <thead><tr><th>单元</th><th>主题</th><th>核心内容</th></tr></thead>
+          <tbody>
+            <tr><td>第1单元</td><td>运行第一个程序</td><td>Qt环境搭建、项目创建、Hello World</td></tr>
+            <tr><td>第2单元</td><td>窗口与对话框</td><td>QMainWindow、QDialog、模态/非模态</td></tr>
+            <tr><td>第3单元</td><td>常用窗口子部件</td><td>PushButton、Label、LineEdit、LCDNumber等</td></tr>
+            <tr><td>第4-5单元</td><td>布局管理</td><td>水平/垂直/栅格/表单布局</td></tr>
+            <tr><td>第5-6单元</td><td>主窗口</td><td>菜单栏、工具栏、状态栏、中心部件</td></tr>
+            <tr><td>第6单元</td><td>信号和槽</td><td>信号槽机制、新旧语法对比、Lambda</td></tr>
+            <tr><td>第7单元</td><td>事件系统</td><td>鼠标事件、键盘事件、定时器事件</td></tr>
+            <tr><td>第8单元</td><td>多媒体应用</td><td>音频播放、视频播放、图形绘制</td></tr>
+            <tr><td>第9单元</td><td>数据存储</td><td>文件I/O、数据库连接、Model/View</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <!-- 安装指南 -->
+      <article class="kb-article" id="kb-install">
+        <h2>⚙️ Qt6 安装与项目创建快速指南</h2>
+        <div class="article-meta">Qt 6.9.2 + Qt Creator 17.0.1 + MinGW 64-bit</div>
+
+        <h3>一、下载安装程序</h3>
+        <ol>
+          <li>访问镜像站下载在线安装器（推荐国内镜像，速度更快）：
+            <ul>
+              <li>中科大：https://mirrors.ustc.edu.cn/qtproject/official_releases/online_installers/</li>
+              <li>清华：https://mirrors.tuna.tsinghua.edu.cn/qt/official_releases/online_installers/</li>
+            </ul>
+          </li>
+          <li>根据电脑系统选择对应版本（Windows 选 x64）</li>
+        </ol>
+
+        <h3>二、命令行安装（加速）</h3>
+        <p>直接双击安装程序在线安装会很慢，推荐通过 PowerShell 命令行安装：</p>
+        <pre><code># 1. 打开 PowerShell
+# 2. cd 到安装程序所在目录
+cd "下载目录路径"
+
+# 3. 使用镜像加速安装（将 exe 名称替换为实际文件名）
+.\qt-online-installer-windows-x64-online.exe --mirror https://mirrors.ustc.edu.cn/qtproject</code></pre>
+
+        <h3>三、安装选项</h3>
+        <p>安装过程中关键选择：</p>
+        <ul>
+          <li>安装路径：<strong>不要带中文，且文件夹为空</strong></li>
+          <li>组件选择：<strong>勾选"用于6.9桌面开发的Qt库"</strong>（教学够用）</li>
+          <li>其他组件默认即可</li>
+        </ul>
+
+        <h3>四、创建项目</h3>
+        <ol>
+          <li>打开 Qt Creator → 点击"创建项目"</li>
+          <li>选择 <strong>Qt Widgets Application</strong></li>
+          <li>项目名称和路径：<strong>必须全英文！</strong></li>
+          <li>构建系统：选择 <strong>CMake</strong>（默认）/ qmake</li>
+          <li>类信息：默认 <code>MainWindow</code>，基类 <code>QMainWindow</code>，务必勾选 <strong>Generate form</strong></li>
+          <li>Kit：选择 <code>Desktop Qt 6.9.2 MinGW 64-bit</code></li>
+          <li>构建模式：同时勾选 <code>Debug</code> 和 <code>Release</code></li>
+        </ol>
+
+        <h3>五、项目类型选择指南</h3>
+        <table>
+          <thead><tr><th>目标</th><th>选择</th></tr></thead>
+          <tbody>
+            <tr><td>开发传统桌面应用（计算器、记事本等）</td><td>Qt Widgets Application</td></tr>
+            <tr><td>开发命令行工具</td><td>Qt Console Application</td></tr>
+            <tr><td>开发手机App或炫酷现代UI</td><td>Qt Quick Application</td></tr>
+          </tbody>
+        </table>
+        <blockquote>初学者建议从 Qt Widgets Application 入手。</blockquote>
+
+        <h3>六、常见注意事项</h3>
+        <ul>
+          <li>项目路径必须全英文，不能有空格和中文</li>
+          <li>修改 .h 文件后如果添加了 Q_OBJECT 宏，需要重新"运行 qmake"</li>
+          <li>Debug 模式用于开发调试，Release 模式用于最终发布</li>
+          <li>程序异常退出时，优先检查空指针</li>
+        </ul>
+      </article>
+
+      <!-- 指令速查 -->
+      <article class="kb-article" id="kb-commands">
+        <h2>📋 Qt实验课智能助教——指令速查卡</h2>
+        <div class="article-meta">学生端7个指令 · 教师端5个指令</div>
+
+        <h3>学生端指令</h3>
+        <table>
+          <thead><tr><th>指令</th><th>功能</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>/start</code></td><td>开始实验</td><td>获取当前实验任务说明、目标、分步拆解</td></tr>
+            <tr><td><code>/next</code></td><td>下一步</td><td>当前步骤完成后，获取下一步引导</td></tr>
+            <tr><td><code>/check</code></td><td>检查代码</td><td>提交当前代码片段，AI 检查语法和逻辑</td></tr>
+            <tr><td><code>/debug</code></td><td>错误诊断</td><td>粘贴编译错误信息，AI 诊断并给出修复方案</td></tr>
+            <tr><td><code>/hint</code></td><td>获取提示</td><td>卡住时获取引导性提示（不直接给代码）</td></tr>
+            <tr><td><code>/submit</code></td><td>提交实验</td><td>提交最终代码，获取实验小结</td></tr>
+            <tr><td><code>/checkin</code></td><td>签到</td><td>实验课签到确认</td></tr>
+          </tbody>
+        </table>
+
+        <h3>教师端指令</h3>
+        <table>
+          <thead><tr><th>指令</th><th>功能</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>/dashboard</code></td><td>全景仪表盘</td><td>签到人数、平均进度、卡住学生、AI解答统计</td></tr>
+            <tr><td><code>/interact</code></td><td>互动管理</td><td>待处理提问队列、AI已解答列表、高频问题TOP5</td></tr>
+            <tr><td><code>/quality</code></td><td>质量监测</td><td>各步骤通过率、错误类型分布、教学预警</td></tr>
+            <tr><td><code>/students</code></td><td>班级管理</td><td>签到记录、学生档案、积分排名</td></tr>
+            <tr><td><code>/report</code></td><td>教务辅助</td><td>生成实验课总结报告、成绩汇总、达成度数据</td></tr>
+          </tbody>
+        </table>
+
+        <h3>使用示例</h3>
+        <h4>学生场景</h4>
+        <pre><code>学生：/start
+助教：欢迎来到Qt实验课！今天实验【停车场实时计时与可视化交互系统界面设计】…
+     请先完成第1步：创建Qt Widgets Application项目，项目名称为 ParkingSystem
+     完成后输入 /next
+
+学生：/next
+助教：很好！第2步：在UI设计器中拖入以下控件…
+     1个 QLCDNumber（objectName: lcdTimer）
+     2个 QPushButton（入场/出场）
+     完成后输入 /check
+
+学生：/check
+     我写好了 connect 代码
+     connect(ui->btnEnter, &QPushButton::clicked, this, &MainWindow::onEnter);
+助教：检查通过！信号槽语法正确。注意槽函数 onEnter 需要在头文件中声明为 private slots:
+     完成后输入 /next</code></pre>
+
+        <h4>教师场景</h4>
+        <pre><code>教师：/dashboard
+助教：📊 今日实验课全景
+     ✅ 签到：30/30（100%）
+     📈 平均进度：步骤3/5（60%）
+     🚨 卡住学生：张同学（步骤2）、李同学（步骤2）
+     💬 AI解答：18次 | 升级教师：2次
+
+教师：/quality
+助教：📈 教学质量监测
+     步骤1（项目创建）：通过率 100% ✅
+     步骤2（UI设计）：通过率 93% ✅
+     步骤3（信号槽连接）：通过率 67% ⚠️ 低于阈值！
+     建议：步骤3信号槽是薄弱环节，建议统一讲解</code></pre>
+      </article>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ===== 路由系统 =====
+function navigateTo(path) {
+  window.location.hash = path;
+}
+
+function handleRoute() {
+  const hash = window.location.hash.slice(1) || 'home';
+  const parts = hash.split('/');
+  const mainView = parts[0];
+  const subView = parts[1] || '';
+
+  // 隐藏所有视图
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+
+  // 更新导航高亮
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+
+  switch(mainView) {
+    case 'home':
+      document.getElementById('view-home').classList.add('active');
+      break;
+    case 'student':
+      document.getElementById('view-student').classList.add('active');
+      document.querySelectorAll('.nav-link')[1]?.classList.add('active');
+      if (subView) {
+        switchStudentTab(subView);
+      }
+      break;
+    case 'teacher':
+      document.getElementById('view-teacher').classList.add('active');
+      document.querySelectorAll('.nav-link')[2]?.classList.add('active');
+      if (subView) {
+        switchTeacherTab(subView);
+      }
+      break;
+    case 'knowledge':
+      document.getElementById('view-knowledge').classList.add('active');
+      document.querySelectorAll('.nav-link')[3]?.classList.add('active');
+      if (subView) {
+        switchKbCategory(subView);
+      }
+      break;
+    default:
+      document.getElementById('view-home').classList.add('active');
+  }
+
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', handleRoute);
+window.addEventListener('load', handleRoute);
+
+// ===== 学生端 =====
+function switchStudentTab(tab) {
+  // 隐藏所有内容
+  document.querySelectorAll('.stu-tab-content').forEach(c => c.style.display = 'none');
+  // 移除所有激活状态
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  
+  // 显示对应内容
+  if (tab === 'experiments') {
+    document.getElementById('stu-tab-experiments').style.display = 'block';
+  } else if (tab === 'exp-detail') {
+    document.getElementById('stu-tab-exp-detail').style.display = 'block';
+  } else {
+    document.getElementById('stu-tab-' + tab).style.display = 'block';
+  }
+  
+  // 激活侧边栏
+  const sidebarItems = document.querySelectorAll('.sidebar-item');
+  sidebarItems.forEach(item => {
+    if (item.dataset.stuTab === tab || (tab === 'exp-detail' && item.dataset.stuTab === 'experiments')) {
+      item.classList.add('active');
+    }
+  });
+
+  // 如果是学生管理tab，刷新签到列表
+  if (tab === 'students') {
+    loadCheckinRecords();
+  }
+}
+
+// ===== 实验数据 =====
+const experiments = [
+  {
+    id: 1,
+    name: '实验一：停车场实时计时与可视化交互系统界面设计',
+    desc: '掌握Qt项目创建、常用控件使用、布局管理和信号槽基本连接',
+    tags: ['QPushButton', 'QLCDNumber', '信号槽', '布局管理'],
+    goals: [
+      '掌握 Qt Widgets Application 项目创建流程',
+      '掌握常用控件（QPushButton、QLabel、QLineEdit、QLCDNumber）的使用',
+      '掌握 Qt Designer 可视化布局设计',
+      '掌握信号与槽的基本连接（新式语法）'
+    ],
+    features: ['车辆入场/出场时间记录', '实时计时显示（QLCDNumber）', '车位状态可视化', '停车费用计算与显示'],
+    knowledge: ['QLCDNumber: setDigitCount(), display()', 'QPushButton 信号: clicked()', 'QTimer 定时器', '布局管理: QVBoxLayout, QHBoxLayout'],
+    steps: [
+      {
+        title: '创建项目',
+        content: `
+          <p>创建一个新的 Qt Widgets Application 项目：</p>
+          <h4>操作步骤：</h4>
+          <ol>
+            <li>打开 Qt Creator，点击"创建项目"</li>
+            <li>选择 "Qt Widgets Application"</li>
+            <li>项目名称：<code>ParkingSystem</code>（注意全英文路径）</li>
+            <li>构建系统：选择 CMake</li>
+            <li>类信息：基类选择 QMainWindow，勾选 Generate form</li>
+            <li>Kit 选择：Desktop Qt 6.9.2 MinGW 64-bit</li>
+          </ol>
+          <h4>检查点：</h4>
+          <ul>
+            <li>项目路径不包含中文字符</li>
+            <li>可以成功编译并运行空窗口</li>
+          </ul>
+        `,
+        hints: [
+          '项目路径中如果有中文，编译会报错：collect2.exe: error: ld returned 1 exit status',
+          '记得勾选 Generate form，这样才有 .ui 文件可以可视化编辑界面'
+        ]
+      },
+      {
+        title: 'UI 界面设计',
+        content: `
+          <p>在 Qt Designer 中设计停车场系统界面：</p>
+          <h4>需要添加的控件：</h4>
+          <ul>
+            <li>1个 QLCDNumber（objectName: <code>lcdTimer</code>）- 显示计时</li>
+            <li>2个 QPushButton（objectName: <code>btnEnter</code>, <code>btnExit</code>）- 入场/出场按钮</li>
+            <li>2个 QLabel - 显示提示文字</li>
+            <li>1个 QLineEdit（objectName: <code>editPlate</code>）- 输入车牌号</li>
+          </ul>
+          <h4>布局建议：</h4>
+          <p>使用 QVBoxLayout 垂直布局，将控件按顺序排列。右键窗口 → 布局 → 垂直布局。</p>
+        `,
+        hints: [
+          '每个控件的 objectName 很重要，代码中通过 ui->objectName 访问控件',
+          '注意大小写：objectName 在 C++ 中是大小写敏感的',
+          '设置布局后控件会自动适应窗口大小变化'
+        ]
+      },
+      {
+        title: '信号与槽连接',
+        content: `
+          <p>连接按钮点击信号到对应的槽函数：</p>
+          <h4>新式语法（推荐）：</h4>
+          <pre><code>// 在 mainwindow.cpp 的构造函数中添加
+connect(ui->btnEnter, &QPushButton::clicked, this, &MainWindow::onEnterClicked);
+connect(ui->btnExit, &QPushButton::clicked, this, &MainWindow::onExitClicked);</code></pre>
+          <h4>头文件声明槽函数：</h4>
+          <pre><code>// 在 mainwindow.h 的 private slots: 中声明
+private slots:
+    void onEnterClicked();
+    void onExitClicked();</code></pre>
+        `,
+        hints: [
+          '新式语法的好处是编译期就能检查错误',
+          '槽函数必须在头文件的 slots 区段中声明',
+          '修改了 .h 文件后，如果新增了 Q_OBJECT，需要运行 qmake'
+        ]
+      },
+      {
+        title: '实现计时功能',
+        content: `
+          <p>使用 QTimer 实现实时计时功能：</p>
+          <h4>头文件中添加：</h4>
+          <pre><code>#include &lt;QTimer&gt;
+#include &lt;QTime&gt;
+
+private:
+    QTimer *timer;
+    QTime startTime;
+    bool isParked = false;</code></pre>
+          <h4>实现入场计时：</h4>
+          <pre><code>void MainWindow::onEnterClicked() {
+    if (!isParked) {
+        startTime = QTime::currentTime();
+        timer->start(1000); // 每秒更新
+        isParked = true;
+    }
+}</code></pre>
+        `,
+        hints: [
+          'QTimer 的 start(1000) 表示每1000毫秒触发一次 timeout 信号',
+          '记得在构造函数中创建 timer 对象并连接 timeout 信号',
+          'QLCDNumber 的 display() 方法可以直接显示字符串'
+        ]
+      },
+      {
+        title: '调试与优化',
+        content: `
+          <p>完善功能并进行测试：</p>
+          <h4>需要实现的功能：</h4>
+          <ul>
+            <li>出场时计算停车费用（假设每小时5元）</li>
+            <li>显示停车时长和费用</li>
+            <li>处理边界情况（重复点击入场按钮等）</li>
+          </ul>
+          <h4>测试用例：</h4>
+          <ol>
+            <li>点击入场，观察计时器是否正常运行</li>
+            <li>点击出场，检查费用计算是否正确</li>
+            <li>重复点击入场，确认不会重复计时</li>
+          </ol>
+        `,
+        hints: [
+          '费用计算：QTime 的 secsTo() 方法可以计算两个时间点的秒数差',
+          '用 isParked 变量防止重复入场',
+          '使用 qDebug() 打印调试信息是排查问题的好方法'
+        ]
+      }
+    ]
+  },
+  {
+    id: 2,
+    name: '实验二：停车场管理系统数据持久化与高级存储功能实现',
+    desc: '掌握Model/View架构、QTableWidget使用和QFile文件读写操作',
+    tags: ['QTableView', 'QFile', 'Model/View', '数据持久化'],
+    goals: [
+      '掌握 Model/View 架构（QListView、QTableView）',
+      '掌握 QFile 文件读写操作',
+      '掌握 QTableWidget 数据展示',
+      '掌握数据持久化存储'
+    ],
+    features: ['停车记录列表展示', '停车记录增删改查', '数据导出到文件', '历史记录查询'],
+    knowledge: ['QStandardItemModel', 'QFile: open(), close()', 'QTextStream 流式读写', 'QStringListModel'],
+    steps: [
+      {
+        title: '添加表格视图',
+        content: `<p>在UI中添加 QTableView 控件用于显示停车记录...</p>`,
+        hints: ['QTableView 需要配合 model 使用', 'QStandardItemModel 是最常用的标准模型']
+      },
+      {
+        title: '创建数据模型',
+        content: `<p>使用 QStandardItemModel 创建表格数据模型...</p>`,
+        hints: ['setHorizontalHeaderLabels 设置表头', 'setItem 设置每个单元格的内容']
+      },
+      {
+        title: '文件读写操作',
+        content: `<p>实现 QFile 和 QTextStream 的文件读写功能...</p>`,
+        hints: ['文件打开模式: QFile::ReadWrite | QFile::Text', 'QTextStream 用于流式读写文本']
+      },
+      {
+        title: '记录增删改查',
+        content: `<p>实现停车记录的增加、删除、修改、查询功能...</p>`,
+        hints: ['QModelIndex 用于定位单元格', 'item() 方法获取已有项进行修改']
+      },
+      {
+        title: '数据持久化',
+        content: `<p>将数据保存到文件，程序启动时加载...</p>`,
+        hints: ['在构造函数中加载数据', '在析构函数或关闭时保存数据']
+      }
+    ]
+  },
+  {
+    id: 3,
+    name: '实验三：瞬时动态车位信息显示系统设计',
+    desc: '掌握QListWidget和QTableWidget综合使用、动态数据更新与界面刷新',
+    tags: ['QTableWidget', 'QListWidget', '动态更新', 'QTimer'],
+    goals: [
+      '掌握 QListWidget 和 QTableWidget 的综合使用',
+      '掌握动态数据更新与界面刷新',
+      '掌握定时器与界面更新的配合'
+    ],
+    features: ['实时车位状态矩阵显示', '空闲车位列表', '车位占用/释放实时切换', '统计信息展示'],
+    knowledge: ['QTableWidget 动态更新: setItem()', 'QListWidget 动态增删: addItem(), takeItem()', 'QTimer 定时刷新: start(), timeout()'],
+    steps: [
+      {
+        title: '创建车位矩阵',
+        content: `<p>使用 QTableWidget 创建车位状态矩阵...</p>`,
+        hints: ['setRowCount 和 setColumnCount 设置行列数', '可以用背景色区分车位状态']
+      },
+      {
+        title: '空闲车位列表',
+        content: `<p>使用 QListWidget 显示空闲车位列表...</p>`,
+        hints: ['addItem() 添加项', 'takeItem() 移除项']
+      },
+      {
+        title: '动态更新机制',
+        content: `<p>实现车位状态的动态切换...</p>`,
+        hints: ['点击车位切换状态', '同步更新列表和矩阵']
+      },
+      {
+        title: '定时器模拟',
+        content: `<p>使用 QTimer 模拟车位状态变化...</p>`,
+        hints: ['timeout() 信号触发更新', '随机选择车位改变状态']
+      },
+      {
+        title: '统计信息展示',
+        content: `<p>显示总车位、已占用、空闲数量统计...</p>`,
+        hints: ['遍历表格统计不同状态的数量', '每次状态变化都更新统计']
+      }
+    ]
+  },
+  {
+    id: 4,
+    name: '实验四：自定义系统设计',
+    desc: '综合运用所学知识，独立完成一个完整Qt桌面应用的设计与开发',
+    tags: ['综合应用', '系统设计', '创新开发'],
+    goals: [
+      '综合运用本学期所学知识',
+      '独立完成一个完整 Qt 桌面应用的设计与开发',
+      '培养系统设计思维和代码组织能力'
+    ],
+    features: ['功能完整性（40%）', '代码规范性（20%）', '界面设计（20%）', '创新性（20%）'],
+    knowledge: ['系统架构设计', '模块化编程', '代码优化', '用户体验设计'],
+    steps: [
+      {
+        title: '选题与需求分析',
+        content: `<p>确定项目选题，进行需求分析...</p><p>参考选题：班级管理系统、图书管理系统、日程管理工具、简单计算器</p>`,
+        hints: ['选择自己感兴趣的题目', '功能不要太复杂，确保能在规定时间内完成']
+      },
+      {
+        title: '系统设计',
+        content: `<p>进行系统架构设计和界面设计...</p>`,
+        hints: ['画出界面草图', '规划需要用到的类和数据结构']
+      },
+      {
+        title: '核心功能开发',
+        content: `<p>实现系统的核心功能...</p>`,
+        hints: ['先实现基本功能，再添加高级功能', '边开发边测试']
+      },
+      {
+        title: '界面美化',
+        content: `<p>优化界面设计，提升用户体验...</p>`,
+        hints: ['合理使用布局管理器', '可以使用样式表美化界面']
+      },
+      {
+        title: '测试与优化',
+        content: `<p>全面测试，修复bug，优化代码...</p>`,
+        hints: ['测试各种边界情况', '检查代码规范和注释']
+      }
+    ]
+  }
+];
+
+let currentExp = null;
+let currentStep = 0;
+
+// 渲染实验列表
+function renderExperiments() {
+  const container = document.getElementById('exp-list');
+  container.innerHTML = experiments.map(exp => `
+    <div class="exp-card" onclick="openExpDetail(${exp.id})">
+      <div class="exp-number">实验${exp.id}</div>
+      <h3>${exp.name.split('：')[1] || exp.name}</h3>
+      <p>${exp.desc}</p>
+      <div class="exp-tags">
+        ${exp.tags.map(tag => `<span class="exp-tag">${tag}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// 打开实验详情
+function openExpDetail(id) {
+  currentExp = experiments.find(e => e.id === id);
+  currentStep = 0;
+  renderExpDetail();
+  switchStudentTab('exp-detail');
+}
+
+// 渲染实验详情
+function renderExpDetail() {
+  const exp = currentExp;
+  const totalSteps = exp.steps.length;
+  const progress = Math.round(((currentStep + 1) / totalSteps) * 100);
+  
+  const content = `
+    <div class="exp-detail-header">
+      <h2>${exp.name}</h2>
+      <p>${exp.desc}</p>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: ${progress}%"></div>
+      </div>
+      <div class="progress-text">进度：步骤 ${currentStep + 1}/${totalSteps}（${progress}%）</div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-box">
+        <h4>🎯 实验目标</h4>
+        <ul>${exp.goals.map(g => `<li>${g}</li>`).join('')}</ul>
+      </div>
+      <div class="info-box">
+        <h4>⚙️ 核心功能</h4>
+        <ul>${exp.features.map(f => `<li>${f}</li>`).join('')}</ul>
+      </div>
+      <div class="info-box">
+        <h4>💡 关键知识点</h4>
+        <ul>${exp.knowledge.map(k => `<li>${k}</li>`).join('')}</ul>
+      </div>
+    </div>
+
+    <div class="step-container">
+      <div class="step-header">
+        <div class="step-number">${currentStep + 1}</div>
+        <h3>${exp.steps[currentStep].title}</h3>
+      </div>
+      <div class="step-content">${exp.steps[currentStep].content}</div>
+      <div class="hint-box" id="hintBox">
+        <h5>💡 引导提示</h5>
+        <ul>${exp.steps[currentStep].hints.map(h => `<li>${h}</li>`).join('')}</ul>
+      </div>
+      <div class="step-actions">
+        <button class="btn btn-hint" onclick="toggleHint()">💡 查看提示</button>
+        ${currentStep > 0 ? '<button class="btn btn-secondary" onclick="prevStep()">← 上一步</button>' : ''}
+        ${currentStep < totalSteps - 1 
+          ? '<button class="btn btn-primary" onclick="nextStep()">下一步 →</button>'
+          : '<button class="btn btn-primary" onclick="finishExp()">🎉 完成实验</button>'}
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('exp-detail-content').innerHTML = content;
+}
+
+function nextStep() {
+  if (currentExp && currentStep < currentExp.steps.length - 1) {
+    currentStep++;
+    renderExpDetail();
+  }
+}
+
+function prevStep() {
+  if (currentExp && currentStep > 0) {
+    currentStep--;
+    renderExpDetail();
+  }
+}
+
+function toggleHint() {
+  const box = document.getElementById('hintBox');
+  if (box) {
+    box.classList.toggle('show');
+  }
+}
+
+function finishExp() {
+  alert('🎉 恭喜完成本次实验！你可以前往"提交实验"页面提交你的成果。');
+  switchStudentTab('submit');
+}
+
+// ===== 代码检查 =====
+function loadSampleCode() {
+  const sample = `#include "mainwindow.h"
+#include "ui_mainwindow.h"
+#include <QPushButton>
+#include <QTimer>
+
+MainWindow::MainWindow(QWidget *parent)
+    : QMainWindow(parent)
+    , ui(new Ui::MainWindow)
+{
+    ui->setupUi(this);
+    
+    // 信号槽连接
+    connect(ui->pushButton, SIGNAL(clicked()), this, SLOT(onButtonClicked()));
+    
+    // 定时器
+    QTimer *timer = new QTimer();
+    connect(timer, &QTimer::timeout, this, [](){
+        qDebug() << "timeout";
+    });
+}
+
+void MainWindow::onButtonClicked()
+{
+    ui->label->setText("按钮被点击了");
+}
+
+MainWindow::~MainWindow()
+{
+    delete ui;
+}`;
+  document.getElementById('codeInput').value = sample;
+  document.getElementById('checkResult').classList.remove('show');
+}
+
+function checkCode() {
+  const code = document.getElementById('codeInput').value;
+  if (!code.trim()) {
+    alert('请先输入代码！');
+    return;
+  }
+
+  const issues = [];
+  
+  // 检查1：头文件大小写错误
+  const headerPattern = /#include\s+[<"](Q[a-z][a-zA-Z]*)[>"]/g;
+  let match;
+  while ((match = headerPattern.exec(code)) !== null) {
+    const header = match[1];
+    if (header.length > 1 && header[0] === 'Q' && header[1] === header[1].toLowerCase() && header[1] !== 't') {
+      // 第二个字符小写可能是错误（排除 Qt 本身）
+      if (!header.startsWith('Qt')) {
+        issues.push({
+          type: 'error',
+          title: '头文件大小写错误',
+          desc: `检测到头文件 "${header}" 可能存在大小写问题`,
+          fix: `Qt头文件采用驼峰命名法，每个单词首字母大写。例如 QPushButton、QLineEdit、QLabel。请检查头文件名称的大小写。`
+        });
+      }
+    }
+  }
+
+  // 检查2：旧式 SIGNAL/SLOT 宏语法
+  if (/SIGNAL\s*\(/.test(code) || /SLOT\s*\(/.test(code)) {
+    issues.push({
+      type: 'warning',
+      title: '使用了旧式信号槽语法',
+      desc: '检测到 SIGNAL()/SLOT() 宏语法',
+      fix: '推荐使用新式函数指针语法，编译期就能检查错误：connect(ui->btn, &QPushButton::clicked, this, &MainWindow::onClick);'
+    });
+  }
+
+  // 检查3：是否包含 ui 头文件
+  if (!/ui_mainwindow\.h/.test(code) && /ui->/.test(code)) {
+    issues.push({
+      type: 'error',
+      title: '缺少 UI 头文件包含',
+      desc: '使用了 ui-> 指针但未包含 ui_mainwindow.h',
+      fix: '请在 cpp 文件顶部添加：#include "ui_mainwindow.h"'
+    });
+  }
+
+  // 检查4：Q_OBJECT 相关 - 检查是否有 vtable 风险（这里简化处理）
+  if (/Q_OBJECT/.test(code) && /class\s+\w+/.test(code)) {
+    // 这种情况在.h文件中是正常的
+  }
+
+  // 检查5：空指针风险
+  if (/ui->setupUi/.test(code)) {
+    const setupUiIndex = code.indexOf('ui->setupUi');
+    const firstUiAccess = code.indexOf('ui->');
+    if (firstUiAccess < setupUiIndex) {
+      issues.push({
+        type: 'error',
+        title: 'setupUi 之前使用 ui 指针',
+        desc: '在 setupUi() 调用之前访问了 ui-> 成员',
+        fix: '所有对 ui->xxx 的访问都必须在 ui->setupUi(this) 之后，否则会出现空指针崩溃。'
+      });
+    }
+  }
+
+  // 检查6：中文路径提示（虽然检查的是代码，但可以加一个编码建议）
+  if (code.includes('中文') || /[\u4e00-\u9fa5]/.test(code.split('\n')[0] || '')) {
+    // 中文注释是正常的，这里不做警告
+  }
+
+  // 检查7：connect 语法检查
+  const connectCount = (code.match(/connect\s*\(/g) || []).length;
+  const properConnect = (code.match(/&Q[A-Z]\w+::\w+/g) || []).length;
+  if (connectCount > 0 && properConnect === 0 && !/SIGNAL/.test(code)) {
+    issues.push({
+      type: 'warning',
+      title: '信号槽语法可能不规范',
+      desc: '未检测到标准的新式或旧式信号槽语法',
+      fix: '新式语法：connect(sender, &Sender::signal, receiver, &Receiver::slot);'
+    });
+  }
+
+  // 检查8：是否包含必要头文件
+  const usedWidgets = new Set();
+  const widgetPattern = /ui->(\w+)->/g;
+  while ((match = widgetPattern.exec(code)) !== null) {
+    const name = match[1];
+    // 简单推断控件类型（基于命名约定）
+    if (name.startsWith('pushButton') || name.startsWith('btn')) usedWidgets.add('QPushButton');
+    if (name.startsWith('label')) usedWidgets.add('QLabel');
+    if (name.startsWith('lineEdit')) usedWidgets.add('QLineEdit');
+    if (name.startsWith('listWidget')) usedWidgets.add('QListWidget');
+    if (name.startsWith('tableWidget')) usedWidgets.add('QTableWidget');
+    if (name.startsWith('lcdNumber')) usedWidgets.add('QLCDNumber');
+    if (name.startsWith('listView')) usedWidgets.add('QListView');
+    if (name.startsWith('tableView')) usedWidgets.add('QTableView');
+    if (name.startsWith('textBrowser')) usedWidgets.add('QTextBrowser');
+  }
+
+  if (/QTimer\s*\*/.test(code) || /new QTimer/.test(code)) {
+    usedWidgets.add('QTimer');
+  }
+  if (/QFile\s*\(/.test(code) || /new QFile/.test(code)) {
+    usedWidgets.add('QFile');
+  }
+
+  usedWidgets.forEach(widget => {
+    const pattern = new RegExp(`#include\\s+[<"]${widget}[>"]`);
+    if (!pattern.test(code)) {
+      // 只对Qt基础控件提醒，UI文件中的控件通过ui使用可能不需要手动include
+      if (widget === 'QTimer' || widget === 'QFile') {
+        issues.push({
+          type: 'warning',
+          title: `可能缺少 ${widget} 头文件`,
+          desc: `代码中使用了 ${widget}，但未检测到对应的 #include`,
+          fix: `请添加：#include <${widget}>`
+        });
+      }
+    }
+  });
+
+  // 检查9：Lambda 表达式中 this 捕获
+  if (/connect\s*\([^)]*,\s*this\s*,\s*\[(=|&)/.test(code)) {
+    // 有this和lambda，基本正确
+  }
+
+  // 检查10：代码风格 - 缩进
+  const lines = code.split('\n');
+  let mixedIndent = false;
+  let hasTab = false;
+  let hasSpaceIndent = false;
+  lines.forEach(line => {
+    if (/^\t/.test(line)) hasTab = true;
+    if (/^    /.test(line)) hasSpaceIndent = true;
+  });
+  if (hasTab && hasSpaceIndent) {
+    issues.push({
+      type: 'info',
+      title: '缩进风格不统一',
+      desc: '检测到代码中同时使用了制表符和空格缩进',
+      fix: '建议统一使用4空格缩进，保持代码风格一致。可以在Qt Creator中设置：工具 → 选项 → 文本编辑器 → 行为。'
+    });
+  }
+
+  // 生成结果
+  const resultDiv = document.getElementById('checkResult');
+  const errorCount = issues.filter(i => i.type === 'error').length;
+  const warningCount = issues.filter(i => i.type === 'warning').length;
+  const infoCount = issues.filter(i => i.type === 'info').length;
+
+  let passClass = 'pass';
+  let passIcon = '✅';
+  let passTitle = '代码检查通过';
+  let passDesc = '你的代码没有发现明显问题，继续保持！';
+
+  if (errorCount > 0) {
+    passClass = 'fail';
+    passIcon = '❌';
+    passTitle = '发现代码问题';
+    passDesc = `发现 ${errorCount} 个错误，${warningCount} 个警告，请检查修复`;
+  } else if (warningCount > 0) {
+    passClass = 'fail';
+    passIcon = '⚠️';
+    passTitle = '有改进空间';
+    passDesc = `没有发现错误，但有 ${warningCount} 个建议可以优化`;
+  }
+
+  resultDiv.innerHTML = `
+    <div class="check-result-header">
+      <div class="check-icon ${passClass}">${passIcon}</div>
+      <div>
+        <h3 style="margin: 0;">${passTitle}</h3>
+        <p style="color: var(--text-light); margin: 4px 0 0;">${passDesc}</p>
+      </div>
+    </div>
+    ${issues.length > 0 ? `
+      <h4 style="margin-bottom: 12px;">检查详情（${issues.length} 项）</h4>
+      <ul class="issue-list">
+        ${issues.map(issue => `
+          <li class="issue-item ${issue.type}">
+            <div class="issue-type">${issue.type === 'error' ? '❌ 错误' : issue.type === 'warning' ? '⚠️ 警告' : '💡 建议'}</div>
+            <div class="issue-desc"><strong>${issue.title}</strong>：${issue.desc}</div>
+            <div class="issue-fix">🔧 修复建议：${issue.fix}</div>
+          </li>
+        `).join('')}
+      </ul>
+    ` : ''}
+    <div style="margin-top: 16px; padding: 12px; background: var(--bg); border-radius: 8px; font-size: 13px; color: var(--text-light);">
+      💡 <strong>提示：</strong>本检查为静态代码分析，仅供参考。实际编译错误请以编译器输出为准。
+    </div>
+  `;
+
+  resultDiv.classList.add('show');
+  resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ===== 错误诊断 =====
+function diagnoseError() {
+  const input = document.getElementById('debugInput').value.trim();
+  if (!input) {
+    alert('请输入错误信息！');
+    return;
+  }
+
+  const errors = [
+    {
+      keywords: ['No such file or directory', '找不到头文件', 'fatal error'],
+      title: '头文件找不到错误',
+      category: '头文件包含错误',
+      reason: '头文件名称写错（大小写问题）或忘记包含该头文件。',
+      solution: `1. 检查头文件名称的大小写，Qt头文件每个单词首字母大写，如 QPushButton、QLineEdit
+2. 确认代码中包含了正确的头文件：#include <QPushButton>
+3. 常见错误：QPushbutton（错误）→ QPushButton（正确）`,
+      code: `// 正确写法
+#include <QPushButton>   // ✅
+#include <QLineEdit>     // ✅
+#include <QLabel>        // ✅
+
+// 错误写法（大小写敏感！）
+#include <QPushbutton>   // ❌
+#include <QlineEdit>     // ❌`
+    },
+    {
+      keywords: ['undefined reference to vtable', 'vtable', 'vtable for'],
+      title: 'undefined reference to vtable 错误',
+      category: '头文件与Q_OBJECT',
+      reason: '在 .h 文件中声明了 Q_OBJECT 宏，但没有重新运行 qmake，导致 moc 文件未生成。',
+      solution: `1. 菜单栏 → 构建 → 运行 qmake
+2. 然后重新构建项目
+3. 如果仍然报错，确认类声明中是否正确使用了 Q_OBJECT 宏`,
+      code: `// mainwindow.h 中必须有 Q_OBJECT 宏
+class MainWindow : public QMainWindow
+{
+    Q_OBJECT  // 必须有这个宏！
+public:
+    MainWindow(QWidget *parent = nullptr);
+    ~MainWindow();
+};`
+    },
+    {
+      keywords: ['no matching member function for call to', 'connect', 'no matching'],
+      title: '信号槽 connect 匹配错误',
+      category: '信号与槽错误',
+      reason: '信号与槽的签名不匹配、槽函数未声明为 slots、函数名拼写错误等。',
+      solution: `1. 检查信号和槽的参数类型是否一致
+2. 确认槽函数在头文件中声明为 private slots: 或 public slots:
+3. 检查函数名是否拼写正确
+4. 推荐使用新式语法，编译期就能发现错误`,
+      code: `// 新式语法（推荐）- 编译期检查
+connect(ui->pushButton, &QPushButton::clicked, this, &MainWindow::onClick);
+
+// 头文件中必须声明
+private slots:
+    void onClick();  // 槽函数声明`
+    },
+    {
+      keywords: ['collect2.exe: error', 'ld returned 1 exit status', 'ld return'],
+      title: '链接错误（中文路径/未定义引用）',
+      category: '编译环境错误',
+      reason: '最常见原因是项目路径中包含中文字符，也可能是函数声明了但未实现。',
+      solution: `1. 检查项目路径是否包含中文：项目路径必须全英文
+   例如：E:\\QtProjects\\ParkingSystem（✅）
+   不要：E:\\Qt项目\\停车场（❌）
+2. 检查所有声明的函数是否都有实现
+3. 清理项目后重新构建：构建 → 清理项目 → 重新构建`,
+      code: `// 所有在头文件中声明的函数都必须在cpp中实现
+// 例如头文件中声明了：
+void onButtonClicked();
+
+// cpp中必须有实现：
+void MainWindow::onButtonClicked()
+{
+    // 函数体
+}`
+    },
+    {
+      keywords: ['incomplete type', 'Ui::MainWindow', 'invalid use of incomplete'],
+      title: 'incomplete type 错误',
+      category: '头文件包含错误',
+      reason: '忘记包含 ui_mainwindow.h 头文件，导致 Ui::MainWindow 类型不完整。',
+      solution: `在 .cpp 文件顶部添加 #include "ui_mainwindow.h"`,
+      code: `// mainwindow.cpp 顶部必须包含
+#include "mainwindow.h"
+#include "ui_mainwindow.h"  // 这一行不能少！`
+    },
+    {
+      keywords: ['has no member named', '未定义', 'ui->', 'no member named'],
+      title: 'ui->xxx 未定义错误',
+      category: 'UI文件错误',
+      reason: 'UI文件中的控件objectName与代码中不一致，或修改了ui文件后未重新构建。',
+      solution: `1. 打开 .ui 文件，检查对应控件的 objectName 属性
+2. 确认代码中使用的名称与 objectName 完全一致（注意大小写）
+3. 修改 .ui 文件后必须重新构建项目
+4. 如果是新增控件，保存 .ui 文件后构建项目`,
+      code: `// 假设 ui 文件中按钮的 objectName 是 pushButton
+ui->pushButton->setText("OK");  // ✅ 正确
+ui->pushbutton->setText("OK");  // ❌ 错误，大小写不对
+ui->btnOK->setText("OK");       // ❌ 错误，名称不对应`
+    },
+    {
+      keywords: ['was not declared in this scope', 'not declared in this scope', 'not declared'],
+      title: '变量未声明错误',
+      category: '作用域错误',
+      reason: '在类的成员函数外使用了 ui 指针，或变量未定义就使用。',
+      solution: `1. ui 是类的成员变量，只能在类的成员函数中使用
+2. 确认变量是否在头文件中声明
+3. 确认是否漏掉了 #include`,
+      code: `// ✅ 正确：在成员函数中使用 ui
+void MainWindow::onClick()
+{
+    ui->label->setText("Hello");
+}
+
+// ❌ 错误：在全局函数中使用 ui
+void globalFunc()
+{
+    ui->label->setText("Hello");  // ui 不存在
+}`
+    },
+    {
+      keywords: ['闪退', '崩溃', 'crashed', '异常结束', '程序异常'],
+      title: '程序闪退/崩溃',
+      category: '运行时错误',
+      reason: '大概率是空指针问题，常见原因是 setupUi 之前使用了 ui 指针。',
+      solution: `1. 检查是否在 setupUi(this) 之前访问了 ui->xxx
+2. 使用 qDebug() 打印调试信息定位崩溃位置
+3. 检查指针是否为空后再使用
+4. 检查数组是否越界`,
+      code: `// 在构造函数中，setupUi 必须是第一个操作
+MainWindow::MainWindow(QWidget *parent)
+    : QMainWindow(parent)
+    , ui(new Ui::MainWindow)
+{
+    ui->setupUi(this);  // 先执行这句！
+    
+    // 然后才能使用 ui->xxx
+    ui->pushButton->setText("OK");
+}
+
+// 安全的指针访问
+if (ui->pushButton) {
+    ui->pushButton->setText("OK");
+}`
+    },
+    {
+      keywords: ['No Qt version', '找不到 Qt 版本', 'Qt version configured'],
+      title: '找不到 Qt 版本',
+      category: '编译环境错误',
+      reason: 'Qt Creator 未检测到已安装的 Qt 版本，或 Kit 配置错误。',
+      solution: `1. 菜单栏：编辑 → Preferences → Kits
+2. 切换到 Qt Versions 标签页
+3. 手动添加 Qt 安装路径下的 qmake.exe
+4. 在 Kits 标签页中确认选择了正确的 Qt 版本和编译器
+   Kit：Desktop Qt 6.9.2 MinGW 64-bit`,
+      code: `qmake.exe 路径示例：
+C:\\Qt\\6.9.2\\mingw_64\\bin\\qmake.exe`
+    },
+    {
+      keywords: ['CMAKE_CXX_COMPILER', 'CMake 错误', '找不到 CMAKE'],
+      title: 'CMake 找不到编译器',
+      category: '编译环境错误',
+      reason: 'CMake 找不到 MinGW 编译器。',
+      solution: `1. 确保安装 Qt 时勾选了 MinGW 组件
+2. 尝试切换到 qmake 构建系统
+3. 检查 Kit 设置中的编译器路径是否正确`,
+      code: `MinGW 编译器路径示例：
+C:\\Qt\\Tools\\mingw1310_64\\bin\\g++.exe`
+    },
+    {
+      keywords: ['文件打开失败', 'QFile', 'open', '文件读写失败'],
+      title: 'QFile 文件打开失败',
+      category: '文件操作错误',
+      reason: '文件路径不正确、文件不存在、权限不足或工作目录不对。',
+      solution: `1. 使用绝对路径测试，确认文件是否存在
+2. 检查相对路径时注意工作目录（build目录）
+3. 检查文件是否被其他程序占用
+4. 检查 open() 的返回值和错误信息`,
+      code: `QFile file("data.txt");
+if (!file.open(QFile::ReadWrite | QFile::Text)) {
+    qDebug() << "文件打开失败：" << file.errorString();
+    return;
+}
+
+// 建议使用绝对路径
+QFile file("C:/QtProjects/ParkingSystem/data.txt");`
+    },
+    {
+      keywords: ['控件不显示', '不显示', '看不见'],
+      title: '界面控件不显示',
+      category: 'UI布局错误',
+      reason: '在 Qt Designer 中拖拽了控件但忘记设置布局。',
+      solution: `1. 在 .ui 文件中，右键点击窗口空白处
+2. 选择"布局" → "水平布局"或"垂直布局"或"栅格布局"
+3. 设置布局后控件会自动适应窗口大小`,
+      code: `// 也可以在代码中设置布局
+QVBoxLayout *layout = new QVBoxLayout(ui->centralwidget);
+layout->addWidget(ui->pushButton);
+layout->addWidget(ui->label);`
+    },
+    {
+      keywords: ['槽函数不触发', '不触发', '没反应', 'connect 不生效'],
+      title: '信号连接成功但槽函数不触发',
+      category: '信号与槽错误',
+      reason: '槽函数只声明未实现、对象生命周期问题、connect 返回值被忽略。',
+      solution: `1. 检查槽函数是否在 .cpp 中实现了
+2. 检查信号发送者和接收者对象是否还存在
+3. 检查 connect 的返回值
+4. 用 qDebug() 在槽函数中打印信息确认是否被调用`,
+      code: `// 检查 connect 返回值
+bool ok = connect(ui->btn, &QPushButton::clicked, this, &MainWindow::onClick);
+if (!ok) {
+    qDebug() << "连接失败！";
+}
+
+// 槽函数中打印调试信息
+void MainWindow::onClick()
+{
+    qDebug() << "槽函数被调用了！";
+}`
+    },
+    {
+      keywords: ['currentTextChanged', '重载', 'overload', 'cannot resolve'],
+      title: '重载信号连接问题',
+      category: '信号与槽错误',
+      reason: '信号有多个重载版本，编译器无法推断使用哪一个。',
+      solution: '使用函数指针显式指定要连接的重载版本。',
+      code: `// 错误写法：编译器不知道选哪个重载
+connect(ui->comboBox, &QComboBox::currentTextChanged, 
+        this, &MainWindow::onTextChanged);
+
+// 正确写法：显式指定函数指针
+void (QComboBox::*fp)(const QString &) = &QComboBox::currentTextChanged;
+connect(ui->comboBox, fp, this, &MainWindow::onTextChanged);`
+    },
+    {
+      keywords: ['中文路径', '路径中文'],
+      title: '中文路径导致编译失败',
+      category: '编译环境错误',
+      reason: '项目路径中包含中文字符，MinGW 编译器不支持。',
+      solution: `将项目移动到全英文路径下。
+正确示例：D:\\QtProjects\\ParkingSystem
+错误示例：D:\\Qt项目\\停车场管理系统`,
+      code: `// 检查项目路径是否有中文
+// 项目路径、用户名、桌面路径都不能有中文
+// 建议直接放在盘根目录下，如 E:\\QtProjects\\`
+    }
+  ];
+
+  // 匹配错误
+  const matchedErrors = errors.filter(err => 
+    err.keywords.some(kw => input.toLowerCase().includes(kw.toLowerCase()))
+  );
+
+  const resultDiv = document.getElementById('debugResult');
+  
+  if (matchedErrors.length === 0) {
+    resultDiv.innerHTML = `
+      <div class="error-card" style="border-left-color: var(--info);">
+        <h3 style="color: var(--info);">🤔 未能匹配到常见错误</h3>
+        <div class="error-section">
+          <h4>📝 建议</h4>
+          <ul>
+            <li>请检查错误信息是否完整粘贴</li>
+            <li>尝试搜索错误信息中的关键部分</li>
+            <li>访问"知识库 → 常见错误"查看完整的15个错误解决方案</li>
+            <li>如果是编译错误，优先检查：头文件大小写、中文路径、Q_OBJECT宏</li>
+          </ul>
+        </div>
+        <button class="btn btn-primary" onclick="navigateTo('knowledge/errors')">查看完整错误列表</button>
+      </div>
+    `;
+  } else {
+    resultDiv.innerHTML = matchedErrors.map(err => `
+      <div class="error-card">
+        <h3>❌ ${err.title}</h3>
+        <div class="error-section">
+          <h4>📂 错误分类：${err.category}</h4>
+        </div>
+        <div class="error-section">
+          <h4>🔍 可能原因</h4>
+          <p>${err.reason}</p>
+        </div>
+        <div class="error-section">
+          <h4>💡 解决方案</h4>
+          <p>${err.solution.replace(/\n/g, '<br>')}</p>
+        </div>
+        ${err.code ? `
+        <div class="error-section">
+          <h4>💻 代码示例</h4>
+          <pre><code>${err.code}</code></pre>
+        </div>
+        ` : ''}
+      </div>
+    `).join('');
+  }
+
+  resultDiv.classList.add('show');
+  resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ===== 签到功能 =====
+let selectedDifficulty = '';
+
+function selectDifficulty(el, value) {
+  selectedDifficulty = value;
+  document.querySelectorAll('.rating-item').forEach(item => {
+    item.classList.remove('selected');
+  });
+  el.classList.add('selected');
+}
+
+function submitCheckin() {
+  const name = document.getElementById('ci_name').value.trim();
+  const stuid = document.getElementById('ci_stuid').value.trim();
+  const className = document.getElementById('ci_class').value.trim();
+  const exp = document.getElementById('ci_exp').value;
+  const progress = document.getElementById('ci_progress').value;
+  const knowledge = document.getElementById('ci_knowledge').value.trim();
+  const feedback = document.getElementById('ci_feedback').value.trim();
+
+  if (!name || !stuid || !className || !exp) {
+    alert('请填写必填项（姓名、学号、班级、当前实验）！');
+    return;
+  }
+
+  const record = {
+    name,
+    stuid,
+    className,
+    exp,
+    progress,
+    difficulty: selectedDifficulty || '未评价',
+    knowledge,
+    feedback,
+    time: new Date().toLocaleString('zh-CN'),
+    timestamp: Date.now()
+  };
+
+  // 保存到 localStorage
+  let records = JSON.parse(localStorage.getItem('qt_checkin_records') || '[]');
+  records.push(record);
+  localStorage.setItem('qt_checkin_records', JSON.stringify(records));
+
+  // 显示成功页面
+  document.getElementById('checkin-form-inner').style.display = 'none';
+  document.getElementById('checkin-success').classList.add('show');
+}
+
+function resetCheckin() {
+  document.getElementById('checkin-form-inner').style.display = 'block';
+  document.getElementById('checkin-success').classList.remove('show');
+  document.getElementById('ci_name').value = '';
+  document.getElementById('ci_stuid').value = '';
+  document.getElementById('ci_class').value = '';
+  document.getElementById('ci_exp').value = '';
+  document.getElementById('ci_progress').value = '刚开始';
+  document.getElementById('ci_knowledge').value = '';
+  document.getElementById('ci_feedback').value = '';
+  selectedDifficulty = '';
+  document.querySelectorAll('.rating-item').forEach(item => {
+    item.classList.remove('selected');
+  });
+}
+
+// 加载签到记录（教师端）
+function loadCheckinRecords() {
+  const records = JSON.parse(localStorage.getItem('qt_checkin_records') || '[]');
+  const tbody = document.getElementById('checkin-table-body');
+  const badge = document.getElementById('stu-count-badge');
+  
+  badge.textContent = `共 ${records.length} 人签到`;
+  
+  // 同时更新仪表盘
+  const dashCount = document.getElementById('dash-checkin-count');
+  const dashRate = document.getElementById('dash-checkin-rate');
+  if (dashCount && dashRate) {
+    const total = 32;
+    const rate = records.length > 0 ? Math.min(100, Math.round(records.length / total * 100 * 10) / 10) : 87.5;
+    dashCount.textContent = records.length || '28';
+    dashRate.textContent = rate;
+  }
+  
+  if (records.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-lighter); padding: 40px;">暂无签到记录（学生端签到后这里会显示）</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = records.map(r => `
+    <tr>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.stuid}</td>
+      <td>${r.className}</td>
+      <td><span class="badge primary">${r.exp}</span></td>
+      <td>${r.progress}</td>
+      <td><span class="badge ${r.difficulty === '困难' ? 'danger' : r.difficulty === '较难' ? 'warning' : 'success'}">${r.difficulty}</span></td>
+      <td style="max-width: 200px;">${r.knowledge || '-'}</td>
+      <td style="color: var(--text-lighter); font-size: 12px;">${r.time}</td>
+    </tr>
+  `).join('');
+}
+
+// ===== 教师端 =====
+function switchTeacherTab(tab) {
+  document.querySelectorAll('.tea-tab-content').forEach(c => c.style.display = 'none');
+  document.querySelectorAll('.teacher-tab').forEach(t => t.classList.remove('active'));
+  
+  document.getElementById('tea-tab-' + tab).style.display = 'block';
+  document.querySelector(`.teacher-tab[data-tea-tab="${tab}"]`)?.classList.add('active');
+
+  if (tab === 'students') {
+    loadCheckinRecords();
+  }
+}
+
+function confirmSubmit() {
+  alert('✅ 实验提交成功！教师端可以查看你的提交记录。');
+}
+
+// ===== 知识库 =====
+function switchKbCategory(cat) {
+  document.querySelectorAll('.kb-category').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.kb-article').forEach(a => a.classList.remove('active'));
+  
+  document.querySelector(`.kb-category[data-kb-cat="${cat}"]`)?.classList.add('active');
+  document.getElementById('kb-' + cat)?.classList.add('active');
+  
+  // 更新URL
+  if (window.location.hash !== '#knowledge/' + cat) {
+    window.location.hash = 'knowledge/' + cat;
+  }
+}
+
+function searchKnowledge(keyword) {
+  if (!keyword.trim()) {
+    // 搜索为空时，显示当前分类
+    return;
+  }
+
+  const kw = keyword.toLowerCase();
+  const articles = document.querySelectorAll('.kb-article');
+  
+  // 在所有文章中搜索，高亮匹配项
+  articles.forEach(article => {
+    const text = article.innerText.toLowerCase();
+    const hasMatch = text.includes(kw);
+    
+    // 简化处理：显示所有包含关键词的文章
+    if (hasMatch) {
+      article.style.display = 'block';
+    } else {
+      article.style.display = 'none';
+    }
+  });
+
+  // 激活对应分类
+  document.querySelectorAll('.kb-category').forEach(c => c.classList.remove('active'));
+}
+
+// ===== 初始化 =====
+document.addEventListener('DOMContentLoaded', function() {
+  renderExperiments();
+  handleRoute();
+});
+</script>
+
+</body>
+</html>
